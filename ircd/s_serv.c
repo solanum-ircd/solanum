@@ -408,30 +408,25 @@ check_server(const char *name, struct Client *client_p)
 		{
 			host_matched = true;
 
-			if(tmp_p->passwd)
-			{
-				if(ServerConfEncrypted(tmp_p))
-				{
-					encr = rb_crypt(client_p->localClient->passwd,
-									tmp_p->passwd);
-					if(encr != NULL && !strcmp(tmp_p->passwd, encr))
-					{
-						server_p = tmp_p;
-						break;
-					}
-					else
-						continue;
-				}
-				else if(strcmp(tmp_p->passwd, client_p->localClient->passwd))
-					continue;
-			}
-
 			if(tmp_p->certfp)
 			{
 				if(!client_p->certfp || rb_strcasecmp(tmp_p->certfp, client_p->certfp) != 0) {
 					certfp_failed = true;
 					continue;
 				}
+			}
+
+			if(tmp_p->passwd)
+			{
+				if(ServerConfEncrypted(tmp_p))
+				{
+					encr = rb_crypt(client_p->localClient->passwd,
+									tmp_p->passwd);
+					if(encr == NULL || strcmp(tmp_p->passwd, encr))
+						continue;
+				}
+				else if(strcmp(tmp_p->passwd, client_p->localClient->passwd))
+					continue;
 			}
 
 			server_p = tmp_p;
