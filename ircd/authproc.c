@@ -66,6 +66,7 @@ static char *authd_path;
 uint32_t cid;
 static rb_dictionary *cid_clients;
 static struct ev_entry *timeout_ev;
+static bool authd_restart_pending;
 
 rb_dictionary *dnsbl_stats = NULL;
 
@@ -83,6 +84,24 @@ static struct authd_cb authd_cmd_tab[256] =
 	['Y'] = { cmd_stats_results,	3 },
 	['Z'] = { cmd_stats_results,	3 },
 };
+
+static void
+restart_authd_deferred_cb(void *unused)
+{
+	authd_restart_pending = false;
+	restart_authd();
+}
+
+/* Called from inside the helper read callback by the event loop, where the
+ * helper must not be freed: stop processing its output now, and restart it
+ * after the event loop completes its current processing.
+ */
+static void
+schedule_restart_authd(void)
+{
+	authd_restart_pending = true;
+	rb_defer_once(&restart_authd_deferred_cb, NULL);
+}
 
 static int
 start_authd(void)
@@ -140,7 +159,7 @@ str_to_cid(const char *str)
 	if(lcid > UINT32_MAX || lcid <= 0)
 	{
 		iwarn("authd sent us back a bad client ID: %lx", lcid);
-		restart_authd();
+		schedule_restart_authd();
 		return 0;
 	}
 
@@ -257,7 +276,7 @@ cmd_stats_results(int parc, char **parv)
 		if(parc < 4)
 		{
 			iwarn("authd sent a result with wrong number of arguments: got %d", parc);
-			restart_authd();
+			schedule_restart_authd();
 			return;
 		}
 		dns_stats_results_callback(parv[1], parv[0], parc - 3, (const char **)&parv[3]);
@@ -280,6 +299,10 @@ parse_authd_reply(rb_helper * helper)
 		struct authd_cb *cmd;
 
 		parc = rb_string_to_array(buf, parv, ARRAY_SIZE(parv));
+
+		if (authd_restart_pending)
+			continue;
+
 		cmd = &authd_cmd_tab[(unsigned char)*parv[0]];
 		if(cmd->fn != NULL)
 		{
@@ -287,7 +310,7 @@ parse_authd_reply(rb_helper * helper)
 			{
 				iwarn("authd sent a result with wrong number of arguments: expected %d, got %d",
 					cmd->min_parc, parc);
-				restart_authd();
+				schedule_restart_authd();
 				continue;
 			}
 
@@ -296,7 +319,7 @@ parse_authd_reply(rb_helper * helper)
 		else
 		{
 			iwarn("authd sent us a bad command type: %c", *parv[0]);
-			restart_authd();
+			schedule_restart_authd();
 			continue;
 		}
 	}
