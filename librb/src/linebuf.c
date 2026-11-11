@@ -217,6 +217,7 @@ rb_linebuf_copy_line(buf_head_t * bufhead, buf_line_t * bufline, char *data, int
 	{
 		cpylen = LINEBUF_SIZE - bufline->len;
 		memcpy(bufch, ch, cpylen);
+		bufhead->len += cpylen;
 		bufline->buf[LINEBUF_SIZE] = '\0';
 		bufch = bufline->buf + LINEBUF_SIZE - 1;
 		while(cpylen && (*bufch == '\r' || *bufch == '\n'))
@@ -227,7 +228,6 @@ rb_linebuf_copy_line(buf_head_t * bufhead, buf_line_t * bufline, char *data, int
 		}
 		bufline->terminated = 1;
 		bufline->len = LINEBUF_SIZE;
-		bufhead->len += LINEBUF_SIZE;
 		return clen;
 	}
 
@@ -291,10 +291,10 @@ rb_linebuf_copy_raw(buf_head_t * bufhead, buf_line_t * bufline, char *data, int 
 	{
 		clen = LINEBUF_SIZE - bufline->len;
 		memcpy(bufch, ch, clen);
+		bufhead->len += clen;
 		bufline->buf[LINEBUF_SIZE] = '\0';
 		bufline->terminated = 1;
 		bufline->len = LINEBUF_SIZE;
-		bufhead->len += LINEBUF_SIZE;
 		return clen;
 	}
 
