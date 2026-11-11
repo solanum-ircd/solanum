@@ -338,6 +338,9 @@ init_authd(void)
 void
 configure_authd(void)
 {
+	if (authd_helper == NULL)
+		return;
+
 	/* Timeouts */
 	set_authd_timeout("ident_timeout", GlobalSetOptions.ident_timeout);
 	set_authd_timeout("rdns_timeout", ConfigFileEntry.connect_timeout);
@@ -444,7 +447,8 @@ restart_authd(void)
 void
 rehash_authd(void)
 {
-	rb_helper_write(authd_helper, "R");
+	if (authd_helper != NULL)
+		rb_helper_write(authd_helper, "R");
 }
 
 void
