@@ -762,17 +762,17 @@ void
 resv_nick_fnc(const char *mask, const char *reason, int temp_time)
 {
 	struct Client *client_p, *target_p;
-	rb_dlink_node *ptr;
-	rb_dlink_node *next_ptr;
+	rb_dlink_node *cptr, *cnptr;
+	rb_dlink_node *aptr, *anptr;
 	char *nick;
 	char note[NICKLEN+10];
 
 	if (!ConfigFileEntry.resv_fnc)
 		return;
 
-	RB_DLINK_FOREACH_SAFE(ptr, next_ptr, lclient_list.head)
+	RB_DLINK_FOREACH_SAFE(cptr, cnptr, lclient_list.head)
 	{
-		client_p = ptr->data;
+		client_p = cptr->data;
 
 		if(IsMe(client_p) || !IsPerson(client_p) || IsExemptResv(client_p))
 			continue;
@@ -827,11 +827,11 @@ resv_nick_fnc(const char *mask, const char *reason, int temp_time)
 
 			monitor_signon(client_p);
 
-			RB_DLINK_FOREACH_SAFE(ptr, next_ptr, client_p->on_allow_list.head)
+			RB_DLINK_FOREACH_SAFE(aptr, anptr, client_p->on_allow_list.head)
 			{
-				target_p = ptr->data;
+				target_p = aptr->data;
 				rb_dlinkFindDestroy(client_p, &target_p->localClient->allow_list);
-				rb_dlinkDestroy(ptr, &client_p->on_allow_list);
+				rb_dlinkDestroy(aptr, &client_p->on_allow_list);
 			}
 
 			snprintf(note, sizeof(note), "Nick: %s", nick);
