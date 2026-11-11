@@ -48,7 +48,7 @@ DECLARE_MODULE_AV2(alias, NULL, _moddeinit, NULL, NULL, alias_hfnlist, NULL, NUL
 
 static rb_dlink_list alias_messages;
 static const struct MessageEntry alias_msgtab[] =
-	{{m_alias, 2}, {m_alias, 2}, mg_ignore, mg_ignore, mg_ignore, {m_alias, 2}};
+	{mg_unreg, {m_alias, 2}, mg_ignore, mg_ignore, mg_ignore, {m_alias, 2}};
 
 static inline void
 create_aliases(void)
