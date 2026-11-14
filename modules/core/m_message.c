@@ -247,6 +247,9 @@ m_message(enum message_type msgtype, struct MsgBuf *msgbuf_p,
 
 	if (msgtype == MESSAGE_TYPE_TAGMSG)
 	{
+		if (strchr(parv[1], ' ') != NULL)
+			return;
+
 		bool found_client_tag = false;
 		for (int i = 0; i < msgbuf_p->n_tags; i++)
 		{
