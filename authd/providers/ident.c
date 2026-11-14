@@ -139,19 +139,19 @@ read_ident_reply(rb_fde_t *F, void *data)
 		{
 			t = auth->username;
 
-			while (*s == '~' || *s == '^')
-				s++;
-
 			for (count = USERLEN; *s && count; s++)
 			{
 				if(*s == '@' || *s == '\r' || *s == '\n')
 					break;
 
-				if(*s != ' ' && *s != ':' && *s != '[')
-				{
-					*t++ = *s;
-					count--;
-				}
+				if(*s == ' ' || *s == ':' || *s == '[')
+					continue;
+
+				if((*s == '~' || *s == '^') && t == auth->username)
+					continue;
+
+				*t++ = *s;
+				count--;
 			}
 			*t = '\0';
 		}
