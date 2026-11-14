@@ -93,6 +93,7 @@ mr_webirc(struct MsgBuf *msgbuf_p, struct Client *client_p, struct Client *sourc
 	if (source_p->flags & FLAGS_SENTUSER || !EmptyString(source_p->name))
 	{
 		exit_client(client_p, source_p, &me, "WEBIRC may not follow NICK/USER");
+		return;
 	}
 
 	aconf = find_address_conf(client_p->host, client_p->sockhost,
