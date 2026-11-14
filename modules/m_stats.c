@@ -553,8 +553,9 @@ stats_auth (struct Client *source_p)
 			return;
 
 		get_printable_conf (aconf, &name, &host, &pass, &user, &port, &classname, &desc);
-		if(!EmptyString(aconf->spasswd))
-			pass = aconf->spasswd;
+
+		// Do not print the password; aconf->spasswd is the auth_user
+		pass = EmptyString(aconf->spasswd) ? "<NULL>" : aconf->spasswd;
 
 		sendto_one_numeric(source_p, RPL_STATSILINE, form_str(RPL_STATSILINE),
 				   name, pass, show_iline_prefix(source_p, aconf, user),
