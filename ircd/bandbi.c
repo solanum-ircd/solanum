@@ -399,7 +399,7 @@ bandb_parse(rb_helper *helper)
 
 	while((len = rb_helper_read(helper, buf, sizeof(buf))))
 	{
-		parc = rb_string_to_array(buf, parv, sizeof(parv));
+		parc = rb_string_to_array(buf, parv, ARRAY_SIZE(parv));
 
 		if(parc < 1)
 			continue;
