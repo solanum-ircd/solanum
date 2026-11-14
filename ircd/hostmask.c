@@ -741,8 +741,8 @@ report_auth(struct Client *client_p)
 				get_printable_conf(aconf, &name, &host, &pass, &user, &port,
 						   &classname, &desc);
 
-				if(!EmptyString(aconf->spasswd))
-					pass = aconf->spasswd;
+				// Do not print the password; aconf->spasswd is the auth_user
+				pass = EmptyString(aconf->spasswd) ? "<NULL>" : aconf->spasswd;
 
 				sendto_one_numeric(client_p, RPL_STATSILINE,
 						   form_str(RPL_STATSILINE),
