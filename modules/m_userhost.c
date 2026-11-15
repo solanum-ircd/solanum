@@ -74,7 +74,7 @@ m_userhost(struct MsgBuf *msgbuf_p, struct Client *client_p, struct Client *sour
 		if(parc < i + 1)
 			break;
 
-		if((target_p = find_person(parv[i])) != NULL)
+		if((target_p = find_named_person(parv[i])) != NULL)
 		{
 			if (MyClient(target_p) && target_p == source_p)
 			{
