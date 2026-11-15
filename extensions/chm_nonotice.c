@@ -43,7 +43,7 @@ static unsigned int mode_nonotice;
 static void chm_nonotice_process(void *);
 
 mapi_hfn_list_av1 chm_nonotice_hfnlist[] = {
-	{ "privmsg_channel", chm_nonotice_process },
+	{ "privmsg_channel", chm_nonotice_process, HOOK_HIGHEST },
 	{ NULL, NULL }
 };
 

@@ -43,7 +43,7 @@ static unsigned int mode_nocolour;
 static void chm_nocolour_process(void *);
 
 mapi_hfn_list_av1 chm_nocolour_hfnlist[] = {
-	{ "privmsg_channel", chm_nocolour_process },
+	{ "privmsg_channel", chm_nocolour_process, HOOK_LOW },
 	{ NULL, NULL }
 };
 

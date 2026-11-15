@@ -42,7 +42,7 @@ static unsigned int mode_noctcp;
 static void chm_noctcp_process(void *);
 
 mapi_hfn_list_av1 chm_noctcp_hfnlist[] = {
-	{ "privmsg_channel", chm_noctcp_process },
+	{ "privmsg_channel", chm_noctcp_process, HOOK_HIGHEST },
 	{ NULL, NULL }
 };
 
