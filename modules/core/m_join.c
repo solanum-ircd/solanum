@@ -1421,18 +1421,28 @@ abort_netjoin_batch(void *arg)
 	rb_dlink_node *ptr, *next_ptr;
 	struct NetjoinBatch *batch = NULL;
 
-	if (!IsServer(data->target) || HasSentEob(data->target))
+	if (!IsServer(data->target))
 		return;
 
 	RB_DLINK_FOREACH_SAFE(ptr, next_ptr, netjoin_batches.head)
 	{
+		bool downstream = false;
 		batch = ptr->data;
-		if (batch->target == data->target)
+
+		for (struct Client *sptr = batch->target; !IsMe(sptr); sptr = sptr->servptr)
+		{
+			if (sptr == data->target)
+			{
+				downstream = true;
+				break;
+			}
+		}
+
+		if (downstream)
 		{
 			sendto_local_clients_with_capability(CLICAP_BATCH, ":%s BATCH -%s", me.name, batch->id);
 			rb_free(batch);
 			rb_dlinkDestroy(ptr, &netjoin_batches);
-			return;
 		}
 	}
 }
