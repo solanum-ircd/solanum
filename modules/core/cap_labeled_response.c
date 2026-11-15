@@ -214,8 +214,8 @@ cap_labeled_response_cleanup(void *unused)
 
 	if (outgoing_response_info->remote_response == 0)
 		free_response_batch(outgoing_response_info, NULL);
-
-	outgoing_response_info = NULL;
+	else
+		suspend_response_batch();
 }
 
 static void
