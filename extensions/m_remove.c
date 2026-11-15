@@ -54,7 +54,7 @@ struct Message remove_msgtab = {
 
 mapi_clist_av1 remove_clist[] = { &remove_msgtab, NULL };
 mapi_hfn_list_av1 remove_hfnlist[] = {
-	{ "privmsg_channel", remove_quote_part },
+	{ "privmsg_channel", remove_quote_part, HOOK_LOW },
 	{ NULL, NULL }
 };
 mapi_cap_list_av2 remove_cap_list[] = {
