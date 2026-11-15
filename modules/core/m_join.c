@@ -340,10 +340,16 @@ m_join(struct MsgBuf *msgbuf_p, struct Client *client_p, struct Client *source_p
 			 */
 			if(i != ERR_CUSTOM)
 				send_join_error(source_p, i, name);
+			if(flags & CHFL_CHANOP)
+				destroy_channel(chptr);
 			continue;
 		}
 		else if(chptr != chptr2)
+		{
 			sendto_one_numeric(source_p, ERR_LINKCHANNEL, form_str(ERR_LINKCHANNEL), name, chptr2->chname);
+			if(flags & CHFL_CHANOP)
+				destroy_channel(chptr);
+		}
 
 		chptr = chptr2;
 
