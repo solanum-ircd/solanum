@@ -48,40 +48,6 @@ mapi_clist_av1 chghost_clist[] = { &chghost_msgtab, &realhost_msgtab, NULL };
 
 DECLARE_MODULE_AV2(chghost, NULL, NULL, chghost_clist, NULL, NULL, NULL, NULL, chghost_desc);
 
-/* clean_host()
- *
- * input	- host to check
- * output	- false if erroneous, else true
- * side effects -
- */
-static bool
-clean_host(const char *host)
-{
-	int len = 0;
-	const char *last_slash = 0;
-
-	if (*host == '\0' || *host == ':')
-		return false;
-
-	for(; *host; host++)
-	{
-		len++;
-
-		if(!IsHostChar(*host))
-			return false;
-		if(*host == '/')
-			last_slash = host;
-	}
-
-	if(len > HOSTLEN)
-		return false;
-
-	if(last_slash && IsDigit(last_slash[1]))
-		return false;
-
-	return true;
-}
-
 /*
  * me_realhost
  * parv[1] = real host
@@ -111,7 +77,7 @@ static bool
 do_chghost(struct Client *source_p, struct Client *target_p,
 		const char *newhost, int is_encap)
 {
-	if (!clean_host(newhost))
+	if (!valid_hostname(newhost))
 	{
 		sendto_realops_snomask(SNO_GENERAL, L_NETWIDE, "%s attempted to change hostname for %s to %s (invalid)",
 				IsServer(source_p) ? source_p->name : get_oper_name(source_p),
@@ -216,7 +182,7 @@ mo_chghost(struct MsgBuf *msgbuf_p, struct Client *client_p, struct Client *sour
 		return;
 	}
 
-	if (!clean_host(parv[2]))
+	if (!valid_hostname(parv[2]))
 	{
 		sendto_one_notice(source_p, ":Hostname %s is invalid", parv[2]);
 		return;

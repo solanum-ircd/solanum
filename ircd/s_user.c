@@ -451,18 +451,6 @@ register_local_user(struct Client *client_p, struct Client *source_p)
 		rb_note(source_p->localClient->F, note);
 	}
 
-	if(!valid_hostname(source_p->host))
-	{
-		const char *illegal_hostname_client_message = ConfigFileEntry.illegal_hostname_client_message;
-
-		if (illegal_hostname_client_message == NULL)
-			illegal_hostname_client_message = "You have an illegal character in your hostname.";
-
-		sendto_one_notice(source_p, ":*** Notice -- %s", illegal_hostname_client_message);
-
-		rb_strlcpy(source_p->host, source_p->sockhost, sizeof(source_p->host));
- 	}
-
 	aconf = source_p->localClient->att_conf;
 
 	if(aconf == NULL)
