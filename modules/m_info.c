@@ -226,11 +226,6 @@ static struct InfoStruct info_table[] = {
 		INFO_STRING(&ConfigFileEntry.not_authorised_client_message),
 	},
 	{
-		"illegal_hostname_client_message",
-		"Message to users when their hostname contains illegal characters.",
-		INFO_STRING(&ConfigFileEntry.illegal_hostname_client_message),
-	},
-	{
 		"server_full_client_message",
 		"Message to users when the server is full.",
 		INFO_STRING(&ConfigFileEntry.server_full_client_message),

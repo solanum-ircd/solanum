@@ -33,19 +33,18 @@ struct user_query
 	struct dns_query *query;		/* Pending DNS query */
 };
 
-/* Goinked from old s_auth.c --Elizabeth */
 static const char *messages[] =
 {
 	"*** Looking up your hostname...",
 	"*** Couldn't look up your hostname",
-	"*** Your hostname is too long, ignoring hostname",
+	"*** Your hostname is invalid; ignoring hostname",
 };
 
 typedef enum
 {
 	REPORT_LOOKUP,
 	REPORT_FAIL,
-	REPORT_TOOLONG,
+	REPORT_INVALID,
 } dns_message;
 
 static void client_fail(struct auth_client *auth, dns_message message);
@@ -54,6 +53,58 @@ static void dns_answer_callback(const char *res, bool status, query_type type, v
 
 static int rdns_timeout = RDNS_TIMEOUT_DEFAULT;
 
+// This uses the syntax prescribed by RFC 1123
+static bool
+valid_hostname(const char *res)
+{
+	static const char validchars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-.";
+	unsigned char ipaddr[BUFSIZE];
+	char host[HOSTLEN + 1];
+	char *p = NULL;
+
+	const size_t len = strlen(res);
+
+	// Prospective hostname is too short or too long
+	if (len == 0 || len > HOSTLEN)
+		return false;
+
+	// Prospective hostname is ".", starts with '.', or or ends with '.'
+	// (The latter should have been stripped by our resolver code)
+	if (res[0] == '.' || res[len - 1] == '.')
+		return false;
+
+	// Prospective hostname contains unpermitted characters
+	if (strspn(res, validchars) != len)
+		return false;
+
+	// Prospective hostname contains a zero-length label
+	if (strstr(res, "..") != NULL)
+		return false;
+
+	// Prospective hostname has no labels and is not "localhost"
+	// (IRCd-specific, from the old valid_hostname() function)
+	if (strchr(res, '.') == NULL && strcmp(res, "localhost") != 0)
+		return false;
+
+	// Prospective hostname parses as a valid IP address
+	if (rb_inet_pton(AF_INET, res, ipaddr) == 1 || rb_inet_pton(AF_INET6, res, ipaddr) == 1)
+		return false;
+
+	// Check the labels in the prospective hostname ...
+	rb_strlcpy(host, res, sizeof host);
+
+	for (char *label = rb_strtok_r(host, ".", &p); label != NULL; label = rb_strtok_r(NULL, ".", &p))
+	{
+		const size_t label_len = strlen(label);
+
+		// Hyphen at the start or end of a label
+		if (label[0] == '-' || label[label_len - 1] == '-')
+			return false;
+	}
+
+	return true;
+}
+
 static void
 dns_answer_callback(const char *res, bool status, query_type type, void *data)
 {
@@ -61,8 +112,8 @@ dns_answer_callback(const char *res, bool status, query_type type, void *data)
 
 	if(res == NULL || status == false)
 		client_fail(auth, REPORT_FAIL);
-	else if(strlen(res) > HOSTLEN)
-		client_fail(auth, REPORT_TOOLONG);
+	else if(!valid_hostname(res))
+		client_fail(auth, REPORT_INVALID);
 	else
 	{
 		rb_strlcpy(auth->hostname, res, HOSTLEN + 1);
