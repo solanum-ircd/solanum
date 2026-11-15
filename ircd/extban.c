@@ -46,7 +46,12 @@ match_extban(const char *banstr, struct Client *client_p, struct Channel *chptr,
 	{
 		p++;
 		if (*p == ':')
-			p++;
+		{
+			if (*++p == '\0')
+				p = NULL;
+		}
+		else if (*p != '\0')
+			return 0;
 		else
 			p = NULL;
 	}
@@ -78,7 +83,12 @@ valid_extban(const char *banstr, struct Client *client_p, struct Channel *chptr,
 	{
 		p++;
 		if (*p == ':')
-			p++;
+		{
+			if (*++p == '\0')
+				return 0;
+		}
+		else if (*p != '\0')
+			return 0;
 		else
 			p = NULL;
 	}
