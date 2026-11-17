@@ -153,6 +153,17 @@ add_to_client_hash(const char *name, struct Client *client_p)
 	if(EmptyString(name) || (client_p == NULL))
 		return;
 
+	/* Before adding the entry, test if it exists first.
+	 * If it does exist and is marked closing, remove it.
+	 *
+	 * This is necessary because exit_client() does nothing for a client
+	 * that is already closing, so it may still hold the name we are
+	 * adding.
+	 */
+	struct Client *target_p = rb_radixtree_retrieve(client_name_tree, name);
+	if (target_p != NULL && IsClosing(target_p))
+		rb_radixtree_delete(client_name_tree, name);
+
 	rb_radixtree_add(client_name_tree, name, client_p);
 }
 
@@ -225,7 +236,14 @@ del_from_client_hash(const char *name, struct Client *client_p)
 	if(EmptyString(name) || client_p == NULL)
 		return;
 
-	rb_radixtree_delete(client_name_tree, name);
+	/* Before removing the entry, test if the entry is the same client.
+	 * If it is not, don't remove it.
+	 *
+	 * This is necessary because exit_client() does nothing for a client
+	 * that is already closing, so it may now be a different client.
+	 */
+	if(rb_radixtree_retrieve(client_name_tree, name) == client_p)
+		rb_radixtree_delete(client_name_tree, name);
 }
 
 /* del_from_channel_hash()
