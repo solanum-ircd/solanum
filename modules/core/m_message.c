@@ -307,6 +307,9 @@ m_message(enum message_type msgtype, struct MsgBuf *msgbuf_p,
 	if (serv_mask != NULL)
 		begin_remote_response_batch(*serv_mask == '*' ? remote_chain_length : remote_targets, serv_mask);
 
+	// Cache whether this is one of my local clients
+	const bool is_my_client = MyClient(source_p);
+
 	for (int i = 0; i < ntargets; i++)
 	{
 		/* let hooks work on a copy of msgbuf_p so they don't mutate the tags in incoming_message;
@@ -341,6 +344,14 @@ m_message(enum message_type msgtype, struct MsgBuf *msgbuf_p,
 			msg_mass(msgtype, client_p, source_p, targets[i].mask, text, &msgbuf);
 			break;
 		}
+
+		/* One of the above functions may kill the source user (by calling the privmsg_channel or
+		 * privmsg_user hooks).  We should check if this is the case and stop processing further
+		 * targets now.  We cannot use MyClient() because the flag will be cleared by
+		 * close_connection(), which is why it was cached above.
+		 */
+		if (is_my_client && IsDead(source_p))
+			break;
 	}
 }
 

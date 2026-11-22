@@ -52,11 +52,14 @@ chm_nonotice_process(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
 
-	/*
-	 * don't waste CPU if message is already blocked, only block notices,
-	 * only check messages sourced from local clients (so we don't block services notices)
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
+		return;
+
+	/* only block notices, only check messages sourced from local clients
+	 * (so we don't block services notices)
 	 */
-	if (data->approved || data->msgtype != MESSAGE_TYPE_NOTICE || !MyClient(data->source_p))
+	if (data->msgtype != MESSAGE_TYPE_NOTICE || !MyClient(data->source_p))
 		return;
 
 	/* block all notices except CTCPs; use chm_noctcp to block CTCPs. */

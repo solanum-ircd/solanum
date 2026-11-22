@@ -44,10 +44,15 @@ static void
 umode_noctcp_process(void *data_)
 {
 	hook_data_privmsg_user *data = data_;
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
+		return;
+
 	if (!MyClient(data->target_p))
 		return;
 
-	if (data->approved || data->msgtype != MESSAGE_TYPE_PRIVMSG)
+	if (data->msgtype != MESSAGE_TYPE_PRIVMSG)
 		return;
 
 	if (data->target_p->umodes & user_modes['C'] && *data->text == '\001' && rb_strncasecmp(data->text + 1, "ACTION", 6)) {

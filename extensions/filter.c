@@ -107,8 +107,8 @@ static char check_str[21] = "";
 static unsigned filter_chmode, filter_umode;
 
 mapi_hfn_list_av1 filter_hfnlist[] = {
-	{ "privmsg_user", filter_msg_user },
-	{ "privmsg_channel", filter_msg_channel },
+	{ "privmsg_user", filter_msg_user, HOOK_LOWEST },
+	{ "privmsg_channel", filter_msg_channel, HOOK_LOWEST },
 	{ "client_quit", filter_client_quit },
 	{ "client_exit", on_client_exit },
 	{ "conf_read_start", filter_init_conf },
@@ -471,6 +471,10 @@ filter_msg_user(void *data_)
 	hook_data_privmsg_user *data = data_;
 	struct Client *s = data->source_p;
 
+	// another hook killed the source user or already denied the message
+	if (IsDead(s) || data->approved)
+		return;
+
 	/* we only need to filter once */
 	if (!MyClient(s)) {
 		return;
@@ -513,6 +517,10 @@ filter_msg_channel(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
 	struct Client *s = data->source_p;
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(s) || data->approved)
+		return;
 
 	/* we only need to filter once */
 	if (!MyClient(s)) {

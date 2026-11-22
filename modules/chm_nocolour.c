@@ -51,8 +51,9 @@ static void
 chm_nocolour_process(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
-	/* don't waste CPU if message is already blocked */
-	if (data->approved)
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
 		return;
 
 	if (data->chptr->mode.mode & mode_nocolour)
