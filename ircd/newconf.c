@@ -2774,6 +2774,7 @@ static struct ConfEntry conf_general_table[] = {
 	{  "away_interval",                     CF_INT,                 NULL,                                   0,          &ConfigFileEntry.away_interval                      },
 	{  "tls_ciphers_oper_only",             CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.tls_ciphers_oper_only              },
 	{  "oper_secure_only",                  CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.oper_secure_only                   },
+	{  "disable_remote_labeled_response",   CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.disable_remote_labeled_response    },
 	{  "hidden_caps",                       CF_QSTRING | CF_FLIST,  conf_set_general_hidden_caps,           0,          NULL                                                },
 	{  "client_flood_max_lines",            CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_max_lines             },
 	{  "client_flood_burst_rate",           CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_burst_rate            },
