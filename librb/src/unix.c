@@ -25,6 +25,7 @@
 
 #include <librb_config.h>
 #include <rb_lib.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 
 #ifdef HAVE_DLINFO

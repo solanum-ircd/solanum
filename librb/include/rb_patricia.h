@@ -14,6 +14,8 @@
 #ifndef _RB_PATRICIA_H
 #define _RB_PATRICIA_H
 
+#include <netinet/in.h>
+
 #ifndef FALSE
 #define FALSE 0
 #endif

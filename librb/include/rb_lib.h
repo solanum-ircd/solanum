@@ -3,6 +3,7 @@
 
 #include <librb-config.h>
 
+#include <errno.h>
 #include <stddef.h>
 #include <sys/types.h>
 
@@ -87,6 +88,11 @@ void *alloca(size_t);
 #  define lrb_assert(expr) 	(!slrb_assert(expr))
 #else
 #  define lrb_assert(expr)	(assert(slrb_assert(expr)), 0)
+#endif
+
+/* Define RB_SOCKADDR_HAS_SA_LEN if sockaddr has sa_len member */
+#ifdef SOCKADDR_IN_HAS_LEN
+#define RB_SOCKADDR_HAS_SA_LEN 1
 #endif
 
 #ifdef RB_SOCKADDR_HAS_SA_LEN
