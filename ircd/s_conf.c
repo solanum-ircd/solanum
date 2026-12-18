@@ -699,62 +699,53 @@ rehash_bans(void)
  *		  configuration file.  If you want to do some validation
  *		  of values later, put them in validate_conf().
  */
-
 static void
 set_default_conf(void)
 {
-	/* ServerInfo.name is not rehashable */
-	/* ServerInfo.name = ServerInfo.name; */
-	ServerInfo.description = NULL;
-	ServerInfo.network_name = NULL;
-
-	memset(&ServerInfo.bind4, 0, sizeof(ServerInfo.bind4));
-	SET_SS_FAMILY(&ServerInfo.bind4, AF_UNSPEC);
-	memset(&ServerInfo.bind6, 0, sizeof(ServerInfo.bind6));
-	SET_SS_FAMILY(&ServerInfo.bind6, AF_UNSPEC);
-
+	// Set up admin{}
 	AdminInfo.name = NULL;
-	AdminInfo.email = NULL;
 	AdminInfo.description = NULL;
+	AdminInfo.email = NULL;
 
+	// Set up alias{}
+	if (alias_dict == NULL)
+		alias_dict = rb_dictionary_create("alias", rb_strcasecmp);
+
+	// Set up channel{}
+	ConfigChannel.use_except = true;
+	ConfigChannel.use_invex = true;
+	ConfigChannel.use_forward = true;
+	ConfigChannel.use_knock = true;
+	ConfigChannel.knock_delay = 300;
+	ConfigChannel.knock_delay_channel = 60;
+	ConfigChannel.max_bans = 25;
+	ConfigChannel.max_bans_large = 500;
+	ConfigChannel.max_chans_per_user = 15;
+	ConfigChannel.max_chans_per_user_large = 60;
+	ConfigChannel.no_create_on_split = true;
+	ConfigChannel.no_join_on_split = false;
+	ConfigChannel.default_split_server_count = 10;
+	ConfigChannel.default_split_user_count = 15000;
+	ConfigChannel.burst_topicwho = false;
+	ConfigChannel.only_ascii_channels = false;
+	ConfigChannel.resv_forcepart = true;
+	ConfigChannel.channel_target_change = true;
+	ConfigChannel.disable_local_channels = false;
+	ConfigChannel.autochanmodes = MODE_NOPRIVMSGS | MODE_TOPICLIMIT;
+	ConfigChannel.displayed_usercount = 3;
+	ConfigChannel.strip_topic_colors = false;
+	ConfigChannel.opmod_send_statusmsg = false;
+	ConfigChannel.ip_bans_through_vhost = true;
+	ConfigChannel.invite_notify_notice = true;
+
+	// Set up general{} and log{}
 	ConfigFileEntry.default_operstring = NULL;
 	ConfigFileEntry.default_adminstring = NULL;
 	ConfigFileEntry.servicestring = NULL;
+	ConfigFileEntry.kline_reason = NULL;
+	ConfigFileEntry.identifyservice = NULL;
+	ConfigFileEntry.identifycommand = NULL;
 	ConfigFileEntry.sasl_service = NULL;
-
-	ConfigFileEntry.default_umodes = UMODE_INVISIBLE;
-	ConfigFileEntry.failed_oper_notice = true;
-	ConfigFileEntry.anti_nick_flood = false;
-	ConfigFileEntry.disable_fake_channels = false;
-	ConfigFileEntry.max_nick_time = 20;
-	ConfigFileEntry.max_nick_changes = 5;
-	ConfigFileEntry.max_accept = 20;
-	ConfigFileEntry.max_monitor = 60;
-	ConfigFileEntry.nick_delay = 900;	/* 15 minutes */
-	ConfigFileEntry.target_change = true;
-	ConfigFileEntry.anti_spam_exit_message_time = 0;
-	ConfigFileEntry.ts_warn_delta = TS_WARN_DELTA_DEFAULT;
-	ConfigFileEntry.ts_max_delta = TS_MAX_DELTA_DEFAULT;
-	ConfigFileEntry.client_exit = true;
-	ConfigFileEntry.dline_with_reason = true;
-	ConfigFileEntry.kline_with_reason = true;
-	ConfigFileEntry.warn_no_nline = true;
-	ConfigFileEntry.non_redundant_klines = true;
-	ConfigFileEntry.stats_e_disabled = false;
-	ConfigFileEntry.stats_o_oper_only = false;
-	ConfigFileEntry.stats_k_oper_only = 1;	/* masked */
-	ConfigFileEntry.stats_l_oper_only = 1;	/* self */
-	ConfigFileEntry.stats_i_oper_only = 1;	/* masked */
-	ConfigFileEntry.stats_P_oper_only = false;
-	ConfigFileEntry.stats_c_oper_only = false;
-	ConfigFileEntry.stats_y_oper_only = false;
-	ConfigFileEntry.map_oper_only = true;
-	ConfigFileEntry.operspy_admin_only = false;
-	ConfigFileEntry.pace_wait = 10;
-	ConfigFileEntry.caller_id_wait = 60;
-	ConfigFileEntry.pace_wait_simple = 1;
-	ConfigFileEntry.short_motd = false;
-	ConfigFileEntry.no_oper_flood = false;
 	ConfigFileEntry.fname_userlog = NULL;
 	ConfigFileEntry.fname_fuserlog = NULL;
 	ConfigFileEntry.fname_operlog = NULL;
@@ -764,14 +755,67 @@ set_default_conf(void)
 	ConfigFileEntry.fname_klinelog = NULL;
 	ConfigFileEntry.fname_operspylog = NULL;
 	ConfigFileEntry.fname_ioerrorlog = NULL;
+	ConfigFileEntry.disable_fake_channels = false;
+	ConfigFileEntry.dots_in_ident = 0;
+	ConfigFileEntry.failed_oper_notice = true;
+	ConfigFileEntry.anti_nick_flood = false;
+	ConfigFileEntry.anti_spam_exit_message_time = 0;
+	ConfigFileEntry.max_accept = 20;
+	ConfigFileEntry.max_monitor = 60;
+	ConfigFileEntry.max_nick_time = 20;
+	ConfigFileEntry.max_nick_changes = 5;
+	ConfigFileEntry.ts_max_delta = TS_MAX_DELTA_DEFAULT;
+	ConfigFileEntry.ts_warn_delta = TS_WARN_DELTA_DEFAULT;
+	ConfigFileEntry.dline_with_reason = true;
+	ConfigFileEntry.kline_with_reason = true;
+	ConfigFileEntry.hide_tkdline_duration = false;
+	ConfigFileEntry.warn_no_nline = true;
+	ConfigFileEntry.nick_delay = 900;
+	ConfigFileEntry.non_redundant_klines = true;
+	ConfigFileEntry.stats_e_disabled = false;
+	ConfigFileEntry.stats_c_oper_only = false;
+	ConfigFileEntry.stats_y_oper_only = false;
+	ConfigFileEntry.stats_o_oper_only = false;
+	ConfigFileEntry.stats_k_oper_only = 1;
+	ConfigFileEntry.stats_l_oper_only = STATS_L_OPER_ONLY_SELF;
+	ConfigFileEntry.stats_i_oper_only = 1;
+	ConfigFileEntry.stats_P_oper_only = false;
+	ConfigFileEntry.map_oper_only = true;
+	ConfigFileEntry.operspy_admin_only = false;
+	ConfigFileEntry.pace_wait = 10;
+	ConfigFileEntry.pace_wait_simple = 1;
+	ConfigFileEntry.ping_warn_time = 0;
+	ConfigFileEntry.short_motd = false;
+	ConfigFileEntry.no_oper_flood = false;
+	ConfigFileEntry.hide_server = false;
 	ConfigFileEntry.hide_spoof_ips = true;
 	ConfigFileEntry.hide_error_messages = 1;
-	ConfigFileEntry.dots_in_ident = 0;
+	ConfigFileEntry.client_exit = true;
+	ConfigFileEntry.oper_only_umodes = UMODE_SERVNOTICE;
+	ConfigFileEntry.oper_umodes = DEFAULT_OPER_UMODES;
+	ConfigFileEntry.oper_snomask = SNO_GENERAL;
 	ConfigFileEntry.max_targets = MAX_TARGETS_DEFAULT;
+	ConfigFileEntry.caller_id_wait = 60;
+	ConfigFileEntry.min_nonwildcard = 4;
+	ConfigFileEntry.min_nonwildcard_simple = 3;
+	ConfigFileEntry.default_floodcount = 8;
+	ConfigFileEntry.default_ident_timeout = IDENT_TIMEOUT_DEFAULT;
+	ConfigFileEntry.ping_cookie = false;
+	ConfigFileEntry.tkline_expire_notices = false;
 	ConfigFileEntry.use_whois_actually = true;
+	ConfigFileEntry.disable_auth = false;
+	ConfigFileEntry.post_registration_delay = 0;
+	ConfigFileEntry.connect_timeout = 30;
 	ConfigFileEntry.burst_away = false;
+	ConfigFileEntry.reject_ban_time = 300;
+	ConfigFileEntry.reject_after_count = 5;
+	ConfigFileEntry.reject_duration = 120;
+	ConfigFileEntry.throttle_count = 4;
+	ConfigFileEntry.throttle_duration = 60;
+	ConfigFileEntry.target_change = true;
 	ConfigFileEntry.collision_fnc = true;
 	ConfigFileEntry.resv_fnc = true;
+	ConfigFileEntry.default_umodes = UMODE_INVISIBLE;
 	ConfigFileEntry.global_snotices = true;
 	ConfigFileEntry.operspy_dont_care_user_info = false;
 	ConfigFileEntry.use_propagated_bans = true;
@@ -779,70 +823,48 @@ set_default_conf(void)
 	ConfigFileEntry.away_interval = 30;
 	ConfigFileEntry.tls_ciphers_oper_only = false;
 	ConfigFileEntry.oper_secure_only = false;
-
-	ConfigFileEntry.oper_umodes = DEFAULT_OPER_UMODES;
-	ConfigFileEntry.oper_only_umodes = UMODE_SERVNOTICE;
-	ConfigFileEntry.oper_snomask = SNO_GENERAL;
-
-	ConfigChannel.use_except = true;
-	ConfigChannel.use_invex = true;
-	ConfigChannel.use_forward = true;
-	ConfigChannel.use_knock = true;
-	ConfigChannel.knock_delay = 300;
-	ConfigChannel.knock_delay_channel = 60;
-	ConfigChannel.max_chans_per_user = 15;
-	ConfigChannel.max_chans_per_user_large = 60;
-	ConfigChannel.max_bans = 25;
-	ConfigChannel.max_bans_large = 500;
-	ConfigChannel.only_ascii_channels = false;
-	ConfigChannel.burst_topicwho = false;
-
-	ConfigChannel.default_split_user_count = 15000;
-	ConfigChannel.default_split_server_count = 10;
-	ConfigChannel.no_join_on_split = false;
-	ConfigChannel.no_create_on_split = true;
-	ConfigChannel.resv_forcepart = true;
-	ConfigChannel.channel_target_change = true;
-	ConfigChannel.disable_local_channels = false;
-	ConfigChannel.displayed_usercount = 3;
-	ConfigChannel.opmod_send_statusmsg = false;
-	ConfigChannel.ip_bans_through_vhost = true;
-	ConfigChannel.invite_notify_notice = true;
-
-	ConfigChannel.autochanmodes = MODE_TOPICLIMIT | MODE_NOPRIVMSGS;
-
-	ConfigServerHide.flatten_links = 0;
-	ConfigServerHide.links_delay = 300;
-	ConfigServerHide.hidden = 0;
-	ConfigServerHide.disable_hidden = 0;
-
-	ConfigFileEntry.min_nonwildcard = 4;
-	ConfigFileEntry.min_nonwildcard_simple = 3;
-	ConfigFileEntry.default_floodcount = 8;
-	ConfigFileEntry.default_ident_timeout = IDENT_TIMEOUT_DEFAULT;
-	ConfigFileEntry.tkline_expire_notices = 0;
-
-        ConfigFileEntry.reject_after_count = 5;
-	ConfigFileEntry.reject_ban_time = 300;
-	ConfigFileEntry.reject_duration = 120;
-	ConfigFileEntry.throttle_count = 4;
-	ConfigFileEntry.throttle_duration = 60;
-
+	ConfigFileEntry.hidden_caps = NULL;
 	ConfigFileEntry.client_flood_max_lines = CLIENT_FLOOD_DEFAULT;
 	ConfigFileEntry.client_flood_burst_rate = 5;
 	ConfigFileEntry.client_flood_burst_max = 5;
 	ConfigFileEntry.client_flood_message_time = 1;
 	ConfigFileEntry.client_flood_message_num = 2;
-
-	ServerInfo.default_max_clients = MAXCONNECTIONS;
-
 	ConfigFileEntry.nicklen = NICKLEN;
 	ConfigFileEntry.certfp_method = RB_SSL_CERTFP_METH_CERT_SHA1;
-	ConfigFileEntry.hide_opers_in_whois = 0;
-	ConfigFileEntry.hide_opers = 0;
+	ConfigFileEntry.hide_opers_in_whois = false;
+	ConfigFileEntry.hide_opers = false;
+	ConfigFileEntry.drain_reason = NULL;
+	ConfigFileEntry.sasl_only_client_message = NULL;
+	ConfigFileEntry.identd_only_client_message = NULL;
+	ConfigFileEntry.sctp_forbidden_client_message = NULL;
+	ConfigFileEntry.ssltls_only_client_message = NULL;
+	ConfigFileEntry.not_authorised_client_message = NULL;
+	ConfigFileEntry.illegal_hostname_client_message = NULL;
+	ConfigFileEntry.server_full_client_message = NULL;
+	ConfigFileEntry.illegal_name_long_client_message = NULL;
+	ConfigFileEntry.illegal_name_short_client_message = NULL;
 
-	if (!alias_dict)
-		alias_dict = rb_dictionary_create("alias", rb_strcasecmp);
+	// Set up serverhide{}
+	ConfigServerHide.flatten_links = false;
+	ConfigServerHide.links_delay = 300;
+	ConfigServerHide.hidden = false;
+	ConfigServerHide.disable_hidden = false;
+
+	// Set up serverinfo{}
+	// serverinfo::name and serverinfo::sid are not rehashable
+	ServerInfo.description = NULL;
+	ServerInfo.network_name = NULL;
+	memset(&ServerInfo.bind4, 0, sizeof(ServerInfo.bind4));
+	SET_SS_FAMILY(&ServerInfo.bind4, AF_UNSPEC);
+	memset(&ServerInfo.bind6, 0, sizeof(ServerInfo.bind6));
+	SET_SS_FAMILY(&ServerInfo.bind6, AF_UNSPEC);
+	ServerInfo.default_max_clients = MAXCONNECTIONS;
+	ServerInfo.ssl_private_key = NULL;
+	ServerInfo.ssl_ca_cert = NULL;
+	ServerInfo.ssl_cert = NULL;
+	ServerInfo.ssl_dh_params = NULL;
+	ServerInfo.ssl_cipher_list = NULL;
+	ServerInfo.ssld_count = 1;
 }
 
 /*
@@ -1484,130 +1506,102 @@ free_alias_cb(rb_dictionary_element *ptr, void *unused)
 static void
 clear_out_old_conf(void)
 {
-	struct Class *cltmp;
-	rb_dlink_node *ptr;
-	rb_dlink_node *next_ptr;
+	rb_dlink_node *ptr, *nptr;
 
-	/*
-	 * don't delete the class table, rather mark all entries
-	 * for deletion. The table is cleaned up by check_class. - avalon
+	/* The channel{} and serverhide{} blocks have no config to clean
+	 * out; the privset{} blocks are cleaned up by service_rehash()
 	 */
-	RB_DLINK_FOREACH(ptr, class_list.head)
-	{
-		cltmp = ptr->data;
-		MaxUsers(cltmp) = -1;
-	}
 
-	clear_out_address_conf(AC_CONFIG);
-	clear_s_newconf();
-
-	/* clean out module paths */
+	// Clean out module{}
 	mod_clear_paths();
 	mod_add_path(MODULE_DIR);
 	mod_add_path(MODULE_DIR  "/autoload");
 
-	/* clean out ServerInfo */
-	rb_free(ServerInfo.description);
-	ServerInfo.description = NULL;
-	rb_free(ServerInfo.network_name);
-	ServerInfo.network_name = NULL;
+	/* Clean out class{}
+	 *
+	 * Don't delete the class table, rather mark all entries for
+	 * deletion.  The table is cleaned up by check_class.
+	 *   -- avalon
+	 */
+	RB_DLINK_FOREACH(ptr, class_list.head)
+	{
+		struct Class *cltmp = ptr->data;
+		MaxUsers(cltmp) = -1;
+	}
 
-	ServerInfo.ssld_count = 1;
+	// Clean out auth{}, exempt{}, secure{}
+	clear_out_address_conf(AC_CONFIG);
 
-	/* clean out AdminInfo */
-	rb_free(AdminInfo.name);
-	AdminInfo.name = NULL;
-	rb_free(AdminInfo.email);
-	AdminInfo.email = NULL;
-	rb_free(AdminInfo.description);
-	AdminInfo.description = NULL;
+	// Clean out cluster{}, connect{}, operator{}
+	clear_s_newconf();
 
-	/* operator{} and class{} blocks are freed above */
-	/* clean out listeners */
+	// Clean out dnsbl{}
+	del_dnsbl_entry_all();
+
+	// Clean out listen{}
 	close_listeners();
 
-	/* auth{}, quarantine{}, shared{}, connect{}, kill{}, deny{}, exempt{}
-	 * and gecos{} blocks are freed above too
-	 */
-
-	/* clean out general */
+	// Clean out general{} and log{}
 	rb_free(ConfigFileEntry.default_operstring);
-	ConfigFileEntry.default_operstring = NULL;
 	rb_free(ConfigFileEntry.default_adminstring);
-	ConfigFileEntry.default_adminstring = NULL;
 	rb_free(ConfigFileEntry.servicestring);
-	ConfigFileEntry.servicestring = NULL;
 	rb_free(ConfigFileEntry.kline_reason);
-	ConfigFileEntry.kline_reason = NULL;
+	rb_free(ConfigFileEntry.identifyservice);
+	rb_free(ConfigFileEntry.identifycommand);
 	rb_free(ConfigFileEntry.sasl_service);
-	ConfigFileEntry.sasl_service = NULL;
-	rb_free(ConfigFileEntry.drain_reason);
-	ConfigFileEntry.drain_reason = NULL;
-	rb_free(ConfigFileEntry.sasl_only_client_message);
-	ConfigFileEntry.sasl_only_client_message = NULL;
-	rb_free(ConfigFileEntry.identd_only_client_message);
-	ConfigFileEntry.identd_only_client_message = NULL;
-	rb_free(ConfigFileEntry.sctp_forbidden_client_message);
-	ConfigFileEntry.sctp_forbidden_client_message = NULL;
-	rb_free(ConfigFileEntry.ssltls_only_client_message);
-	ConfigFileEntry.ssltls_only_client_message = NULL;
-	rb_free(ConfigFileEntry.not_authorised_client_message);
-	ConfigFileEntry.not_authorised_client_message = NULL;
-	rb_free(ConfigFileEntry.illegal_hostname_client_message);
-	ConfigFileEntry.illegal_hostname_client_message = NULL;
-	rb_free(ConfigFileEntry.server_full_client_message);
-	ConfigFileEntry.server_full_client_message = NULL;
-	rb_free(ConfigFileEntry.illegal_name_long_client_message);
-	ConfigFileEntry.illegal_name_long_client_message = NULL;
-	rb_free(ConfigFileEntry.illegal_name_short_client_message);
-	ConfigFileEntry.illegal_name_short_client_message = NULL;
-
+	rb_free(ConfigFileEntry.fname_userlog);
+	rb_free(ConfigFileEntry.fname_fuserlog);
+	rb_free(ConfigFileEntry.fname_operlog);
+	rb_free(ConfigFileEntry.fname_foperlog);
+	rb_free(ConfigFileEntry.fname_serverlog);
+	rb_free(ConfigFileEntry.fname_killlog);
+	rb_free(ConfigFileEntry.fname_klinelog);
+	rb_free(ConfigFileEntry.fname_operspylog);
+	rb_free(ConfigFileEntry.fname_ioerrorlog);
 	if (ConfigFileEntry.hidden_caps != NULL)
-	{
 		for (size_t i = 0; ConfigFileEntry.hidden_caps[i] != NULL; i++)
 			rb_free(ConfigFileEntry.hidden_caps[i]);
-		rb_free(ConfigFileEntry.hidden_caps);
-	}
-	ConfigFileEntry.hidden_caps = NULL;
+	rb_free(ConfigFileEntry.hidden_caps);
+	rb_free(ConfigFileEntry.drain_reason);
+	rb_free(ConfigFileEntry.sasl_only_client_message);
+	rb_free(ConfigFileEntry.identd_only_client_message);
+	rb_free(ConfigFileEntry.sctp_forbidden_client_message);
+	rb_free(ConfigFileEntry.ssltls_only_client_message);
+	rb_free(ConfigFileEntry.not_authorised_client_message);
+	rb_free(ConfigFileEntry.illegal_hostname_client_message);
+	rb_free(ConfigFileEntry.server_full_client_message);
+	rb_free(ConfigFileEntry.illegal_name_long_client_message);
+	rb_free(ConfigFileEntry.illegal_name_short_client_message);
 
-	/* clean out log */
-	rb_free(ConfigFileEntry.fname_userlog);
-	ConfigFileEntry.fname_userlog = NULL;
-	rb_free(ConfigFileEntry.fname_fuserlog);
-	ConfigFileEntry.fname_fuserlog = NULL;
-	rb_free(ConfigFileEntry.fname_operlog);
-	ConfigFileEntry.fname_operlog = NULL;
-	rb_free(ConfigFileEntry.fname_foperlog);
-	ConfigFileEntry.fname_foperlog = NULL;
-	rb_free(ConfigFileEntry.fname_serverlog);
-	ConfigFileEntry.fname_serverlog = NULL;
-	rb_free(ConfigFileEntry.fname_killlog);
-	ConfigFileEntry.fname_killlog = NULL;
-	rb_free(ConfigFileEntry.fname_klinelog);
-	ConfigFileEntry.fname_klinelog = NULL;
-	rb_free(ConfigFileEntry.fname_operspylog);
-	ConfigFileEntry.fname_operspylog = NULL;
-	rb_free(ConfigFileEntry.fname_ioerrorlog);
-	ConfigFileEntry.fname_ioerrorlog = NULL;
+	// Clean out serverinfo{}
+	// ServerInfo.name and ServerInfo.sid are not rehashable
+	rb_free(ServerInfo.description);
+	rb_free(ServerInfo.network_name);
+	rb_free(ServerInfo.ssl_private_key);
+	rb_free(ServerInfo.ssl_ca_cert);
+	rb_free(ServerInfo.ssl_cert);
+	rb_free(ServerInfo.ssl_dh_params);
+	rb_free(ServerInfo.ssl_cipher_list);
 
-	RB_DLINK_FOREACH_SAFE(ptr, next_ptr, service_list.head)
-	{
-		rb_free(ptr->data);
-		rb_dlinkDestroy(ptr, &service_list);
-	}
+	// Clean out admin{}
+	rb_free(AdminInfo.name);
+	rb_free(AdminInfo.description);
+	rb_free(AdminInfo.email);
 
-	/* remove any aliases... -- nenolod */
+	// Clean out alias{}
 	if (alias_dict != NULL)
 	{
 		rb_dictionary_destroy(alias_dict, free_alias_cb, NULL);
 		alias_dict = NULL;
 	}
 
-	del_dnsbl_entry_all();
-
-	/* OK, that should be everything... */
+	// Clean out service{}
+	RB_DLINK_FOREACH_SAFE(ptr, nptr, service_list.head)
+	{
+		rb_free(ptr->data);
+		rb_dlinkDestroy(ptr, &service_list);
+	}
 }
-
 
 /*
  * conf_add_class_to_conf

@@ -2608,330 +2608,338 @@ remove_conf_item(const char *topconf, const char *name)
 }
 
 /* *INDENT-OFF* */
-static struct ConfEntry conf_serverinfo_table[] =
-{
-	{ "description", 	CF_QSTRING, NULL, 0, &ServerInfo.description	},
 
-	{ "network_name", 	CF_QSTRING, conf_set_serverinfo_network_name,	0, NULL },
-	{ "name", 		CF_QSTRING, conf_set_serverinfo_name,	0, NULL },
-	{ "sid", 		CF_QSTRING, conf_set_serverinfo_sid,	0, NULL },
-	{ "vhost", 		CF_QSTRING, conf_set_serverinfo_vhost,	0, NULL },
-	{ "vhost6", 		CF_QSTRING, conf_set_serverinfo_vhost6,	0, NULL },
+static struct ConfEntry conf_admin_table[] = {
 
-	{ "ssl_private_key",    CF_QSTRING, NULL, 0, &ServerInfo.ssl_private_key },
-	{ "ssl_ca_cert",        CF_QSTRING, NULL, 0, &ServerInfo.ssl_ca_cert },
-	{ "ssl_cert",           CF_QSTRING, NULL, 0, &ServerInfo.ssl_cert },
-	{ "ssl_dh_params",      CF_QSTRING, NULL, 0, &ServerInfo.ssl_dh_params },
-	{ "ssl_cipher_list",	CF_QSTRING, NULL, 0, &ServerInfo.ssl_cipher_list },
-	{ "ssld_count",		CF_INT,	    NULL, 0, &ServerInfo.ssld_count },
+	{  "name",                              CF_QSTRING,             NULL,                                   200,        &AdminInfo.name                                     },
+	{  "description",                       CF_QSTRING,             NULL,                                   200,        &AdminInfo.description                              },
+	{  "email",                             CF_QSTRING,             NULL,                                   200,        &AdminInfo.email                                    },
 
-	{ "default_max_clients",CF_INT,     NULL, 0, &ServerInfo.default_max_clients },
-
-	{ "nicklen",		CF_INT,     conf_set_serverinfo_nicklen, 0, NULL },
-
-	{ "\0",	0, NULL, 0, NULL }
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_admin_table[] =
-{
-	{ "name",	CF_QSTRING, NULL, 200, &AdminInfo.name		},
-	{ "description",CF_QSTRING, NULL, 200, &AdminInfo.description	},
-	{ "email",	CF_QSTRING, NULL, 200, &AdminInfo.email		},
-	{ "\0",	0, NULL, 0, NULL }
+static struct ConfEntry conf_auth_table[] = {
+
+	{  "user",                              CF_QSTRING,             conf_set_auth_user,                     0,          NULL                                                },
+	{  "auth_user",                         CF_QSTRING,             conf_set_auth_auth_user,                0,          NULL                                                },
+	{  "password",                          CF_QSTRING,             conf_set_auth_passwd,                   0,          NULL                                                },
+	{  "class",                             CF_QSTRING,             conf_set_auth_class,                    0,          NULL                                                },
+	{  "spoof",                             CF_QSTRING,             conf_set_auth_spoof,                    0,          NULL                                                },
+	{  "redirserv",                         CF_QSTRING,             conf_set_auth_redir_serv,               0,          NULL                                                },
+	{  "redirport",                         CF_INT,                 conf_set_auth_redir_port,               0,          NULL                                                },
+	{  "flags",                             CF_STRING | CF_FLIST,   conf_set_auth_flags,                    0,          NULL                                                },
+	{  "umodes",                            CF_QSTRING,             conf_set_auth_umodes,                   0,          NULL                                                },
+	{  "description",                       CF_QSTRING,             conf_set_auth_desc,                     0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_log_table[] =
-{
-	{ "fname_userlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_userlog	},
-	{ "fname_fuserlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_fuserlog	},
-	{ "fname_operlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_operlog	},
-	{ "fname_foperlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_foperlog	},
-	{ "fname_serverlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_serverlog	},
-	{ "fname_killlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_killlog	},
-	{ "fname_klinelog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_klinelog	},
-	{ "fname_operspylog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_operspylog	},
-	{ "fname_ioerrorlog", 	CF_QSTRING, NULL, PATH_MAX, &ConfigFileEntry.fname_ioerrorlog },
-	{ "\0",			0,	    NULL, 0,          NULL }
+static struct ConfEntry conf_channel_table[] = {
+
+	{  "default_split_user_count",          CF_INT,                 NULL,                                   0,          &ConfigChannel.default_split_user_count             },
+	{  "default_split_server_count",        CF_INT,                 NULL,                                   0,          &ConfigChannel.default_split_server_count           },
+	{  "burst_topicwho",                    CF_YESNO,               NULL,                                   0,          &ConfigChannel.burst_topicwho                       },
+	{  "knock_delay",                       CF_TIME,                NULL,                                   0,          &ConfigChannel.knock_delay                          },
+	{  "knock_delay_channel",               CF_TIME,                NULL,                                   0,          &ConfigChannel.knock_delay_channel                  },
+	{  "max_bans",                          CF_INT,                 NULL,                                   0,          &ConfigChannel.max_bans                             },
+	{  "max_bans_large",                    CF_INT,                 NULL,                                   0,          &ConfigChannel.max_bans_large                       },
+	{  "max_chans_per_user",                CF_INT,                 NULL,                                   0,          &ConfigChannel.max_chans_per_user                   },
+	{  "max_chans_per_user_large",          CF_INT,                 NULL,                                   0,          &ConfigChannel.max_chans_per_user_large             },
+	{  "no_create_on_split",                CF_YESNO,               NULL,                                   0,          &ConfigChannel.no_create_on_split                   },
+	{  "no_join_on_split",                  CF_YESNO,               NULL,                                   0,          &ConfigChannel.no_join_on_split                     },
+	{  "only_ascii_channels",               CF_YESNO,               NULL,                                   0,          &ConfigChannel.only_ascii_channels                  },
+	{  "use_except",                        CF_YESNO,               NULL,                                   0,          &ConfigChannel.use_except                           },
+	{  "use_invex",                         CF_YESNO,               NULL,                                   0,          &ConfigChannel.use_invex                            },
+	{  "use_forward",                       CF_YESNO,               NULL,                                   0,          &ConfigChannel.use_forward                          },
+	{  "use_knock",                         CF_YESNO,               NULL,                                   0,          &ConfigChannel.use_knock                            },
+	{  "resv_forcepart",                    CF_YESNO,               NULL,                                   0,          &ConfigChannel.resv_forcepart                       },
+	{  "channel_target_change",             CF_YESNO,               NULL,                                   0,          &ConfigChannel.channel_target_change                },
+	{  "disable_local_channels",            CF_YESNO,               NULL,                                   0,          &ConfigChannel.disable_local_channels               },
+	{  "autochanmodes",                     CF_QSTRING,             conf_set_channel_autochanmodes,         0,          NULL                                                },
+	{  "displayed_usercount",               CF_INT,                 NULL,                                   0,          &ConfigChannel.displayed_usercount                  },
+	{  "strip_topic_colors",                CF_YESNO,               NULL,                                   0,          &ConfigChannel.strip_topic_colors                   },
+	{  "opmod_send_statusmsg",              CF_YESNO,               NULL,                                   0,          &ConfigChannel.opmod_send_statusmsg                 },
+	{  "ip_bans_through_vhost",             CF_YESNO,               NULL,                                   0,          &ConfigChannel.ip_bans_through_vhost                },
+	{  "invite_notify_notice",              CF_YESNO,               NULL,                                   0,          &ConfigChannel.invite_notify_notice                 },
+
+	{  "kick_on_split_riding",              CF_YESNO,               conf_set_channel_kick_on_split_riding,  0,          NULL                                                },
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_operator_table[] =
-{
-	{ "rsa_public_key_file",  CF_QSTRING, conf_set_oper_rsa_public_key_file, 0, NULL },
-	{ "flags",	CF_STRING | CF_FLIST, conf_set_oper_flags,	0, NULL },
-	{ "umodes",	CF_STRING | CF_FLIST, conf_set_oper_umodes,	0, NULL },
-	{ "privset",	CF_QSTRING, conf_set_oper_privset,	0, NULL },
-	{ "snomask",    CF_QSTRING, conf_set_oper_snomask,      0, NULL },
-	{ "user",	CF_QSTRING, conf_set_oper_user,		0, NULL },
-	{ "password",	CF_QSTRING, conf_set_oper_password,	0, NULL },
-	{ "fingerprint",	CF_QSTRING, conf_set_oper_fingerprint,	0, NULL },
-	{ "\0",	0, NULL, 0, NULL }
+static struct ConfEntry conf_class_table[] = {
+
+	{  "ping_time",                         CF_TIME,                conf_set_class_ping_time,               0,          NULL                                                },
+	{  "cidr_ipv4_bitlen",                  CF_INT,                 conf_set_class_cidr_ipv4_bitlen,        0,          NULL                                                },
+	{  "cidr_ipv6_bitlen",                  CF_INT,                 conf_set_class_cidr_ipv6_bitlen,        0,          NULL                                                },
+	{  "number_per_cidr",                   CF_INT,                 conf_set_class_number_per_cidr,         0,          NULL                                                },
+	{  "number_per_ip",                     CF_INT,                 conf_set_class_number_per_ip,           0,          NULL                                                },
+	{  "number_per_ip_global",              CF_INT,                 conf_set_class_number_per_ip_global,    0,          NULL                                                },
+	{  "number_per_ident",                  CF_INT,                 conf_set_class_number_per_ident,        0,          NULL                                                },
+	{  "connectfreq",                       CF_TIME,                conf_set_class_connectfreq,             0,          NULL                                                },
+	{  "max_number",                        CF_INT,                 conf_set_class_max_number,              0,          NULL                                                },
+	{  "max_autoconn",                      CF_INT,                 conf_set_class_max_autoconn,            0,          NULL                                                },
+	{  "sendq",                             CF_TIME,                conf_set_class_sendq,                   0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_privset_table[] =
-{
-	{ "extends",	CF_QSTRING,		conf_set_privset_extends,	0, NULL },
-	{ "privs",	CF_STRING | CF_FLIST,	conf_set_privset_privs,		0, NULL },
-	{ "\0", 0, NULL, 0, NULL }
+static struct ConfEntry conf_connect_table[] = {
+
+	{  "send_password",                     CF_QSTRING,             conf_set_connect_send_password,         0,          NULL                                                },
+	{  "accept_password",                   CF_QSTRING,             conf_set_connect_accept_password,       0,          NULL                                                },
+	{  "fingerprint",                       CF_QSTRING,             conf_set_connect_fingerprint,           0,          NULL                                                },
+	{  "flags",                             CF_STRING | CF_FLIST,   conf_set_connect_flags,                 0,          NULL                                                },
+	{  "host",                              CF_QSTRING,             conf_set_connect_host,                  0,          NULL                                                },
+	{  "vhost",                             CF_QSTRING,             conf_set_connect_vhost,                 0,          NULL                                                },
+	{  "port",                              CF_INT,                 conf_set_connect_port,                  0,          NULL                                                },
+	{  "aftype",                            CF_STRING,              conf_set_connect_aftype,                0,          NULL                                                },
+	{  "class",                             CF_QSTRING,             conf_set_connect_class,                 0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_class_table[] =
-{
-	{ "ping_time", 		CF_TIME, conf_set_class_ping_time,		0, NULL },
-	{ "cidr_ipv4_bitlen",	CF_INT,  conf_set_class_cidr_ipv4_bitlen,		0, NULL },
-	{ "cidr_ipv6_bitlen",	CF_INT,  conf_set_class_cidr_ipv6_bitlen,		0, NULL },
-	{ "number_per_cidr",	CF_INT,  conf_set_class_number_per_cidr,	0, NULL },
-	{ "number_per_ip",	CF_INT,  conf_set_class_number_per_ip,		0, NULL },
-	{ "number_per_ip_global", CF_INT,conf_set_class_number_per_ip_global,	0, NULL },
-	{ "number_per_ident", 	CF_INT,  conf_set_class_number_per_ident,	0, NULL },
-	{ "connectfreq", 	CF_TIME, conf_set_class_connectfreq,		0, NULL },
-	{ "max_number", 	CF_INT,  conf_set_class_max_number,		0, NULL },
-	{ "max_autoconn",	CF_INT,  conf_set_class_max_autoconn,		0, NULL },
-	{ "sendq", 		CF_TIME, conf_set_class_sendq,			0, NULL },
-	{ "\0",	0, NULL, 0, NULL }
+static struct ConfEntry conf_general_table[] = {
+
+	{  "default_operstring",                CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.default_operstring                 },
+	{  "default_adminstring",               CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.default_adminstring                },
+	{  "servicestring",                     CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.servicestring                      },
+	{  "kline_reason",                      CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.kline_reason                       },
+	{  "identify_service",                  CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.identifyservice                    },
+	{  "identify_command",                  CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.identifycommand                    },
+	{  "sasl_service",                      CF_QSTRING,             NULL,                                   REALLEN,    &ConfigFileEntry.sasl_service                       },
+	{  "disable_fake_channels",             CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.disable_fake_channels              },
+	{  "dots_in_ident",                     CF_INT,                 NULL,                                   0,          &ConfigFileEntry.dots_in_ident                      },
+	{  "failed_oper_notice",                CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.failed_oper_notice                 },
+	{  "anti_nick_flood",                   CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.anti_nick_flood                    },
+	{  "anti_spam_exit_message_time",       CF_TIME,                NULL,                                   0,          &ConfigFileEntry.anti_spam_exit_message_time        },
+	{  "max_accept",                        CF_INT,                 NULL,                                   0,          &ConfigFileEntry.max_accept                         },
+	{  "max_monitor",                       CF_INT,                 NULL,                                   0,          &ConfigFileEntry.max_monitor                        },
+	{  "max_nick_time",                     CF_TIME,                NULL,                                   0,          &ConfigFileEntry.max_nick_time                      },
+	{  "max_nick_changes",                  CF_INT,                 NULL,                                   0,          &ConfigFileEntry.max_nick_changes                   },
+	{  "ts_max_delta",                      CF_TIME,                NULL,                                   0,          &ConfigFileEntry.ts_max_delta                       },
+	{  "ts_warn_delta",                     CF_TIME,                NULL,                                   0,          &ConfigFileEntry.ts_warn_delta                      },
+	{  "dline_with_reason",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.dline_with_reason                  },
+	{  "kline_with_reason",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.kline_with_reason                  },
+	{  "hide_tkdline_duration",             CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.hide_tkdline_duration              },
+	{  "warn_no_nline",                     CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.warn_no_nline                      },
+	{  "nick_delay",                        CF_TIME,                NULL,                                   0,          &ConfigFileEntry.nick_delay                         },
+	{  "non_redundant_klines",              CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.non_redundant_klines               },
+	{  "stats_e_disabled",                  CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.stats_e_disabled                   },
+	{  "stats_c_oper_only",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.stats_c_oper_only                  },
+	{  "stats_y_oper_only",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.stats_y_oper_only                  },
+	{  "stats_o_oper_only",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.stats_o_oper_only                  },
+	{  "stats_k_oper_only",                 CF_STRING,              conf_set_general_stats_k_oper_only,     0,          NULL                                                },
+	{  "stats_l_oper_only",                 CF_STRING,              conf_set_general_stats_l_oper_only,     0,          NULL                                                },
+	{  "stats_i_oper_only",                 CF_STRING,              conf_set_general_stats_i_oper_only,     0,          NULL                                                },
+	{  "stats_P_oper_only",                 CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.stats_P_oper_only                  },
+	{  "map_oper_only",                     CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.map_oper_only                      },
+	{  "operspy_admin_only",                CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.operspy_admin_only                 },
+	{  "pace_wait",                         CF_TIME,                NULL,                                   0,          &ConfigFileEntry.pace_wait                          },
+	{  "pace_wait_simple",                  CF_TIME,                NULL,                                   0,          &ConfigFileEntry.pace_wait_simple                   },
+	{  "ping_warn_time",                    CF_TIME,                NULL,                                   0,          &ConfigFileEntry.ping_warn_time                     },
+	{  "short_motd",                        CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.short_motd                         },
+	{  "no_oper_flood",                     CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.no_oper_flood                      },
+	{  "hide_spoof_ips",                    CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.hide_spoof_ips                     },
+	{  "hide_error_messages",               CF_STRING,              conf_set_general_hide_error_messages,   0,          NULL                                                },
+	{  "client_exit",                       CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.client_exit                        },
+	{  "oper_only_umodes",                  CF_STRING | CF_FLIST,   conf_set_general_oper_only_umodes,      0,          NULL                                                },
+	{  "oper_umodes",                       CF_STRING | CF_FLIST,   conf_set_general_oper_umodes,           0,          NULL                                                },
+	{  "oper_snomask",                      CF_QSTRING,             conf_set_general_oper_snomask,          0,          NULL                                                },
+	{  "max_targets",                       CF_INT,                 NULL,                                   0,          &ConfigFileEntry.max_targets                        },
+	{  "caller_id_wait",                    CF_TIME,                NULL,                                   0,          &ConfigFileEntry.caller_id_wait                     },
+	{  "min_nonwildcard",                   CF_INT,                 NULL,                                   0,          &ConfigFileEntry.min_nonwildcard                    },
+	{  "min_nonwildcard_simple",            CF_INT,                 NULL,                                   0,          &ConfigFileEntry.min_nonwildcard_simple             },
+	{  "default_floodcount",                CF_INT,                 NULL,                                   0,          &ConfigFileEntry.default_floodcount                 },
+	{  "default_ident_timeout",             CF_INT,                 NULL,                                   0,          &ConfigFileEntry.default_ident_timeout              },
+	{  "ping_cookie",                       CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.ping_cookie                        },
+	{  "tkline_expire_notices",             CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.tkline_expire_notices              },
+	{  "use_whois_actually",                CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.use_whois_actually                 },
+	{  "disable_auth",                      CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.disable_auth                       },
+	{  "post_registration_delay",           CF_TIME,                NULL,                                   0,          &ConfigFileEntry.post_registration_delay            },
+	{  "connect_timeout",                   CF_TIME,                NULL,                                   0,          &ConfigFileEntry.connect_timeout                    },
+	{  "burst_away",                        CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.burst_away                         },
+	{  "reject_ban_time",                   CF_TIME,                NULL,                                   0,          &ConfigFileEntry.reject_ban_time                    },
+	{  "reject_after_count",                CF_INT,                 NULL,                                   0,          &ConfigFileEntry.reject_after_count                 },
+	{  "reject_duration",                   CF_TIME,                NULL,                                   0,          &ConfigFileEntry.reject_duration                    },
+	{  "throttle_count",                    CF_INT,                 NULL,                                   0,          &ConfigFileEntry.throttle_count                     },
+	{  "throttle_duration",                 CF_TIME,                NULL,                                   0,          &ConfigFileEntry.throttle_duration                  },
+	{  "target_change",                     CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.target_change                      },
+	{  "collision_fnc",                     CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.collision_fnc                      },
+	{  "resv_fnc",                          CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.resv_fnc                           },
+	{  "default_umodes",                    CF_QSTRING,             conf_set_general_default_umodes,        0,          NULL                                                },
+	{  "global_snotices",                   CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.global_snotices                    },
+	{  "operspy_dont_care_user_info",       CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.operspy_dont_care_user_info        },
+	{  "use_propagated_bans",               CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.use_propagated_bans                },
+	{  "max_ratelimit_tokens",              CF_INT,                 NULL,                                   0,          &ConfigFileEntry.max_ratelimit_tokens               },
+	{  "away_interval",                     CF_INT,                 NULL,                                   0,          &ConfigFileEntry.away_interval                      },
+	{  "tls_ciphers_oper_only",             CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.tls_ciphers_oper_only              },
+	{  "oper_secure_only",                  CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.oper_secure_only                   },
+	{  "hidden_caps",                       CF_QSTRING | CF_FLIST,  conf_set_general_hidden_caps,           0,          NULL                                                },
+	{  "client_flood_max_lines",            CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_max_lines             },
+	{  "client_flood_burst_rate",           CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_burst_rate            },
+	{  "client_flood_burst_max",            CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_burst_max             },
+	{  "client_flood_message_time",         CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_message_time          },
+	{  "client_flood_message_num",          CF_INT,                 NULL,                                   0,          &ConfigFileEntry.client_flood_message_num           },
+
+	// "nicklen" is in the ConfigFileEntry structure but is parsed as part of the serverinfo{} block instead
+
+	{  "certfp_method",                     CF_STRING,              conf_set_general_certfp_method,         0,          NULL                                                },
+	{  "hide_opers_in_whois",               CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.hide_opers_in_whois                },
+	{  "hide_opers",                        CF_YESNO,               NULL,                                   0,          &ConfigFileEntry.hide_opers                         },
+	{  "drain_reason",                      CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.drain_reason                       },
+	{  "sasl_only_client_message",          CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.sasl_only_client_message           },
+	{  "identd_only_client_message",        CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.identd_only_client_message         },
+	{  "sctp_forbidden_client_message",     CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.sctp_forbidden_client_message      },
+	{  "ssltls_only_client_message",        CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.ssltls_only_client_message         },
+	{  "not_authorised_client_message",     CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.not_authorised_client_message      },
+	{  "illegal_hostname_client_message",   CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.not_authorised_client_message      },
+	{  "server_full_client_message",        CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.server_full_client_message         },
+	{  "illegal_name_long_client_message",  CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.illegal_name_long_client_message   },
+	{  "illegal_name_short_client_message", CF_QSTRING,             NULL,                                   BUFSIZE,    &ConfigFileEntry.illegal_name_short_client_message  },
+
+	// This doesn't set any options
+	{  "havent_read_conf",                  CF_YESNO,               conf_set_general_havent_read_conf,      0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_auth_table[] =
-{
-	{ "user",	CF_QSTRING, conf_set_auth_user,		0, NULL },
-	{ "auth_user",  CF_QSTRING, conf_set_auth_auth_user,    0, NULL },
-	{ "password",	CF_QSTRING, conf_set_auth_passwd,	0, NULL },
-	{ "class",	CF_QSTRING, conf_set_auth_class,	0, NULL },
-	{ "spoof",	CF_QSTRING, conf_set_auth_spoof,	0, NULL },
-	{ "redirserv",	CF_QSTRING, conf_set_auth_redir_serv,	0, NULL },
-	{ "redirport",	CF_INT,     conf_set_auth_redir_port,	0, NULL },
-	{ "flags",	CF_STRING | CF_FLIST, conf_set_auth_flags,	0, NULL },
-	{ "umodes",     CF_QSTRING, conf_set_auth_umodes,	0, NULL},
-	{ "description",CF_QSTRING, conf_set_auth_desc,         0, NULL},
-	{ "\0",	0, NULL, 0, NULL }
+static struct ConfEntry conf_log_table[] = {
+
+	// All of these are stored in ConfigFileEntry but parsed here instead
+	{  "fname_userlog",                     CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_userlog                      },
+	{  "fname_fuserlog",                    CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_fuserlog                     },
+	{  "fname_operlog",                     CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_operlog                      },
+	{  "fname_foperlog",                    CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_foperlog                     },
+	{  "fname_serverlog",                   CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_serverlog                    },
+	{  "fname_killlog",                     CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_killlog                      },
+	{  "fname_klinelog",                    CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_klinelog                     },
+	{  "fname_operspylog",                  CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_operspylog                   },
+	{  "fname_ioerrorlog",                  CF_QSTRING,             NULL,                                   PATH_MAX,   &ConfigFileEntry.fname_ioerrorlog                   },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_connect_table[] =
-{
-	{ "send_password",	CF_QSTRING,   conf_set_connect_send_password,	0, NULL },
-	{ "accept_password",	CF_QSTRING,   conf_set_connect_accept_password,	0, NULL },
-	{ "fingerprint",	CF_QSTRING,   conf_set_connect_fingerprint,	0, NULL },
-	{ "flags",	CF_STRING | CF_FLIST, conf_set_connect_flags,	0, NULL },
-	{ "host",	CF_QSTRING, conf_set_connect_host,	0, NULL },
-	{ "vhost",	CF_QSTRING, conf_set_connect_vhost,	0, NULL },
-	{ "port",	CF_INT,     conf_set_connect_port,	0, NULL },
-	{ "aftype",	CF_STRING,  conf_set_connect_aftype,	0, NULL },
-	{ "class",	CF_QSTRING, conf_set_connect_class,	0, NULL },
-	{ "\0",	0, NULL, 0, NULL }
+static struct ConfEntry conf_operator_table[] = {
+
+	{  "rsa_public_key_file",               CF_QSTRING,             conf_set_oper_rsa_public_key_file,      0,          NULL                                                },
+	{  "flags",                             CF_STRING | CF_FLIST,   conf_set_oper_flags,                    0,          NULL                                                },
+	{  "umodes",                            CF_STRING | CF_FLIST,   conf_set_oper_umodes,                   0,          NULL                                                },
+	{  "privset",                           CF_QSTRING,             conf_set_oper_privset,                  0,          NULL                                                },
+	{  "snomask",                           CF_QSTRING,             conf_set_oper_snomask,                  0,          NULL                                                },
+	{  "user",                              CF_QSTRING,             conf_set_oper_user,                     0,          NULL                                                },
+	{  "password",                          CF_QSTRING,             conf_set_oper_password,                 0,          NULL                                                },
+	{  "fingerprint",                       CF_QSTRING,             conf_set_oper_fingerprint,              0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_general_table[] =
-{
-	{ "oper_only_umodes", 	CF_STRING | CF_FLIST, conf_set_general_oper_only_umodes, 0, NULL },
-	{ "oper_umodes", 	CF_STRING | CF_FLIST, conf_set_general_oper_umodes,	 0, NULL },
-	{ "oper_snomask",	CF_QSTRING, conf_set_general_oper_snomask, 0, NULL },
-	{ "havent_read_conf", 	CF_YESNO,  conf_set_general_havent_read_conf,	0, NULL },
-	{ "hide_error_messages",CF_STRING, conf_set_general_hide_error_messages,0, NULL },
-	{ "stats_i_oper_only", 	CF_STRING, conf_set_general_stats_i_oper_only,	0, NULL },
-	{ "stats_k_oper_only", 	CF_STRING, conf_set_general_stats_k_oper_only,	0, NULL },
-	{ "stats_l_oper_only", 	CF_STRING, conf_set_general_stats_l_oper_only,	0, NULL },
-	{ "default_umodes",	CF_QSTRING, conf_set_general_default_umodes, 0, NULL },
+static struct ConfEntry conf_privset_table[] = {
 
-	{ "default_operstring",	CF_QSTRING, NULL, REALLEN,    &ConfigFileEntry.default_operstring },
-	{ "default_adminstring",CF_QSTRING, NULL, REALLEN,    &ConfigFileEntry.default_adminstring },
-	{ "servicestring",	CF_QSTRING, NULL, REALLEN,    &ConfigFileEntry.servicestring },
-	{ "kline_reason",	CF_QSTRING, NULL, REALLEN, &ConfigFileEntry.kline_reason },
-	{ "identify_service",	CF_QSTRING, NULL, REALLEN, &ConfigFileEntry.identifyservice },
-	{ "identify_command",	CF_QSTRING, NULL, REALLEN, &ConfigFileEntry.identifycommand },
-	{ "sasl_service",	CF_QSTRING, NULL, REALLEN, &ConfigFileEntry.sasl_service },
+	{  "extends",                           CF_QSTRING,             conf_set_privset_extends,               0,          NULL                                                },
+	{  "privs",                             CF_STRING | CF_FLIST,   conf_set_privset_privs,                 0,          NULL                                                },
 
-	{ "anti_spam_exit_message_time", CF_TIME,  NULL, 0, &ConfigFileEntry.anti_spam_exit_message_time },
-	{ "disable_fake_channels",	 CF_YESNO, NULL, 0, &ConfigFileEntry.disable_fake_channels },
-	{ "min_nonwildcard_simple",	 CF_INT,   NULL, 0, &ConfigFileEntry.min_nonwildcard_simple },
-	{ "non_redundant_klines",	 CF_YESNO, NULL, 0, &ConfigFileEntry.non_redundant_klines },
-	{ "tkline_expire_notices",	 CF_YESNO, NULL, 0, &ConfigFileEntry.tkline_expire_notices },
-
-	{ "hidden_caps", CF_QSTRING | CF_FLIST, conf_set_general_hidden_caps, 0, NULL },
-
-	{ "anti_nick_flood",	CF_YESNO, NULL, 0, &ConfigFileEntry.anti_nick_flood	},
-	{ "burst_away",		CF_YESNO, NULL, 0, &ConfigFileEntry.burst_away		},
-	{ "caller_id_wait",	CF_TIME,  NULL, 0, &ConfigFileEntry.caller_id_wait	},
-	{ "client_exit",	CF_YESNO, NULL, 0, &ConfigFileEntry.client_exit		},
-	{ "collision_fnc",	CF_YESNO, NULL, 0, &ConfigFileEntry.collision_fnc	},
-	{ "resv_fnc",		CF_YESNO, NULL, 0, &ConfigFileEntry.resv_fnc		},
-	{ "post_registration_delay", CF_TIME, NULL, 0, &ConfigFileEntry.post_registration_delay	},
-	{ "connect_timeout",	CF_TIME,  NULL, 0, &ConfigFileEntry.connect_timeout	},
-	{ "default_floodcount", CF_INT,   NULL, 0, &ConfigFileEntry.default_floodcount	},
-	{ "default_ident_timeout",	CF_INT, NULL, 0, &ConfigFileEntry.default_ident_timeout		},
-	{ "disable_auth",	CF_YESNO, NULL, 0, &ConfigFileEntry.disable_auth	},
-	{ "dots_in_ident",	CF_INT,   NULL, 0, &ConfigFileEntry.dots_in_ident	},
-	{ "failed_oper_notice",	CF_YESNO, NULL, 0, &ConfigFileEntry.failed_oper_notice	},
-	{ "global_snotices",	CF_YESNO, NULL, 0, &ConfigFileEntry.global_snotices	},
-	{ "hide_spoof_ips",	CF_YESNO, NULL, 0, &ConfigFileEntry.hide_spoof_ips	},
-	{ "dline_with_reason",	CF_YESNO, NULL, 0, &ConfigFileEntry.dline_with_reason	},
-	{ "kline_with_reason",	CF_YESNO, NULL, 0, &ConfigFileEntry.kline_with_reason	},
-	{ "hide_tkdline_duration",	CF_YESNO, NULL, 0, &ConfigFileEntry.hide_tkdline_duration	},
-	{ "map_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.map_oper_only	},
-	{ "max_accept",		CF_INT,   NULL, 0, &ConfigFileEntry.max_accept		},
-	{ "max_monitor",	CF_INT,   NULL, 0, &ConfigFileEntry.max_monitor		},
-	{ "max_nick_time",	CF_TIME,  NULL, 0, &ConfigFileEntry.max_nick_time	},
-	{ "max_nick_changes",	CF_INT,   NULL, 0, &ConfigFileEntry.max_nick_changes	},
-	{ "max_targets",	CF_INT,   NULL, 0, &ConfigFileEntry.max_targets		},
-	{ "min_nonwildcard",	CF_INT,   NULL, 0, &ConfigFileEntry.min_nonwildcard	},
-	{ "nick_delay",		CF_TIME,  NULL, 0, &ConfigFileEntry.nick_delay		},
-	{ "no_oper_flood",	CF_YESNO, NULL, 0, &ConfigFileEntry.no_oper_flood	},
-	{ "operspy_admin_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.operspy_admin_only	},
-	{ "operspy_dont_care_user_info", CF_YESNO, NULL, 0, &ConfigFileEntry.operspy_dont_care_user_info },
-	{ "pace_wait",		CF_TIME,  NULL, 0, &ConfigFileEntry.pace_wait		},
-	{ "pace_wait_simple",	CF_TIME,  NULL, 0, &ConfigFileEntry.pace_wait_simple	},
-	{ "ping_cookie",	CF_YESNO, NULL, 0, &ConfigFileEntry.ping_cookie		},
-	{ "ping_warn_time",	CF_TIME,  NULL, 0, &ConfigFileEntry.ping_warn_time	},
-	{ "reject_after_count",	CF_INT,   NULL, 0, &ConfigFileEntry.reject_after_count	},
-	{ "reject_ban_time",	CF_TIME,  NULL, 0, &ConfigFileEntry.reject_ban_time	},
-	{ "reject_duration",	CF_TIME,  NULL, 0, &ConfigFileEntry.reject_duration	},
-	{ "throttle_count",	CF_INT,   NULL, 0, &ConfigFileEntry.throttle_count	},
-	{ "throttle_duration",	CF_TIME,  NULL, 0, &ConfigFileEntry.throttle_duration	},
-	{ "short_motd",		CF_YESNO, NULL, 0, &ConfigFileEntry.short_motd		},
-	{ "stats_c_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.stats_c_oper_only	},
-	{ "stats_e_disabled",	CF_YESNO, NULL, 0, &ConfigFileEntry.stats_e_disabled	},
-	{ "stats_o_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.stats_o_oper_only	},
-	{ "stats_P_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.stats_P_oper_only	},
-	{ "stats_y_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.stats_y_oper_only	},
-	{ "target_change",	CF_YESNO, NULL, 0, &ConfigFileEntry.target_change	},
-	{ "ts_max_delta",	CF_TIME,  NULL, 0, &ConfigFileEntry.ts_max_delta	},
-	{ "ts_warn_delta",	CF_TIME,  NULL, 0, &ConfigFileEntry.ts_warn_delta	},
-	{ "use_whois_actually", CF_YESNO, NULL, 0, &ConfigFileEntry.use_whois_actually	},
-	{ "warn_no_nline",	CF_YESNO, NULL, 0, &ConfigFileEntry.warn_no_nline	},
-	{ "use_propagated_bans",CF_YESNO, NULL, 0, &ConfigFileEntry.use_propagated_bans	},
-	{ "client_flood_max_lines",	CF_INT,   NULL, 0, &ConfigFileEntry.client_flood_max_lines	},
-	{ "client_flood_burst_rate",	CF_INT,   NULL, 0, &ConfigFileEntry.client_flood_burst_rate	},
-	{ "client_flood_burst_max",	CF_INT,   NULL, 0, &ConfigFileEntry.client_flood_burst_max	},
-	{ "client_flood_message_num",	CF_INT,   NULL, 0, &ConfigFileEntry.client_flood_message_num	},
-	{ "client_flood_message_time",	CF_INT,   NULL, 0, &ConfigFileEntry.client_flood_message_time	},
-	{ "max_ratelimit_tokens",	CF_INT,   NULL, 0, &ConfigFileEntry.max_ratelimit_tokens	},
-	{ "away_interval",		CF_INT,   NULL, 0, &ConfigFileEntry.away_interval		},
-	{ "hide_opers_in_whois",	CF_YESNO, NULL, 0, &ConfigFileEntry.hide_opers_in_whois		},
-	{ "hide_opers",		CF_YESNO, NULL, 0, &ConfigFileEntry.hide_opers		},
-	{ "certfp_method",	CF_STRING, conf_set_general_certfp_method, 0, NULL },
-	{ "drain_reason",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.drain_reason	},
-	{ "sasl_only_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.sasl_only_client_message	},
-	{ "identd_only_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.identd_only_client_message	},
-	{ "sctp_forbidden_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.sctp_forbidden_client_message	},
-	{ "ssltls_only_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.ssltls_only_client_message	},
-	{ "not_authorised_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.not_authorised_client_message	},
-	{ "illegal_hostname_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.not_authorised_client_message	},
-	{ "server_full_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.server_full_client_message	},
-	{ "illegal_name_long_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.illegal_name_long_client_message	},
-	{ "illegal_name_short_client_message",	CF_QSTRING, NULL, BUFSIZE, &ConfigFileEntry.illegal_name_short_client_message	},
-	{ "tls_ciphers_oper_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.tls_ciphers_oper_only	},
-	{ "oper_secure_only",	CF_YESNO, NULL, 0, &ConfigFileEntry.oper_secure_only	},
-	{ "\0", 		0, 	  NULL, 0, NULL }
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_channel_table[] =
-{
-	{ "default_split_user_count",	CF_INT,  NULL, 0, &ConfigChannel.default_split_user_count	 },
-	{ "default_split_server_count",	CF_INT,	 NULL, 0, &ConfigChannel.default_split_server_count },
-	{ "burst_topicwho",	CF_YESNO, NULL, 0, &ConfigChannel.burst_topicwho	},
-	{ "kick_on_split_riding", CF_YESNO, conf_set_channel_kick_on_split_riding, 0, NULL },
-	{ "knock_delay",	CF_TIME,  NULL, 0, &ConfigChannel.knock_delay		},
-	{ "knock_delay_channel",CF_TIME,  NULL, 0, &ConfigChannel.knock_delay_channel	},
-	{ "max_bans",		CF_INT,   NULL, 0, &ConfigChannel.max_bans		},
-	{ "max_bans_large",	CF_INT,   NULL, 0, &ConfigChannel.max_bans_large	},
-	{ "max_chans_per_user", CF_INT,   NULL, 0, &ConfigChannel.max_chans_per_user 	},
-	{ "max_chans_per_user_large", CF_INT,   NULL, 0, &ConfigChannel.max_chans_per_user_large 	},
-	{ "no_create_on_split", CF_YESNO, NULL, 0, &ConfigChannel.no_create_on_split 	},
-	{ "no_join_on_split",	CF_YESNO, NULL, 0, &ConfigChannel.no_join_on_split	},
-	{ "only_ascii_channels", CF_YESNO, NULL, 0, &ConfigChannel.only_ascii_channels },
-	{ "use_except",		CF_YESNO, NULL, 0, &ConfigChannel.use_except		},
-	{ "use_invex",		CF_YESNO, NULL, 0, &ConfigChannel.use_invex		},
-	{ "use_forward",	CF_YESNO, NULL, 0, &ConfigChannel.use_forward		},
-	{ "use_knock",		CF_YESNO, NULL, 0, &ConfigChannel.use_knock		},
-	{ "resv_forcepart",     CF_YESNO, NULL, 0, &ConfigChannel.resv_forcepart	},
-	{ "channel_target_change", CF_YESNO, NULL, 0, &ConfigChannel.channel_target_change	},
-	{ "disable_local_channels", CF_YESNO, NULL, 0, &ConfigChannel.disable_local_channels },
-	{ "autochanmodes",	CF_QSTRING, conf_set_channel_autochanmodes, 0, NULL	},
-	{ "displayed_usercount",	CF_INT, NULL, 0, &ConfigChannel.displayed_usercount	},
-	{ "strip_topic_colors",	CF_YESNO, NULL, 0, &ConfigChannel.strip_topic_colors	},
-	{ "opmod_send_statusmsg", CF_YESNO, NULL, 0, &ConfigChannel.opmod_send_statusmsg	},
-	{ "ip_bans_through_vhost", CF_YESNO, NULL, 0, &ConfigChannel.ip_bans_through_vhost	},
-	{ "invite_notify_notice", CF_YESNO, NULL, 0, &ConfigChannel.invite_notify_notice	},
-	{ "\0", 		0, 	  NULL, 0, NULL }
+static struct ConfEntry conf_serverhide_table[] = {
+
+	{  "flatten_links",                     CF_YESNO,               NULL,                                   0,          &ConfigServerHide.flatten_links                     },
+	{  "links_delay",                       CF_TIME,                conf_set_serverhide_links_delay,        0,          NULL                                                },
+	{  "hidden",                            CF_YESNO,               NULL,                                   0,          &ConfigServerHide.hidden                            },
+	{  "disable_hidden",                    CF_YESNO,               NULL,                                   0,          &ConfigServerHide.disable_hidden                    },
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
 
-static struct ConfEntry conf_serverhide_table[] =
-{
-	{ "disable_hidden",	CF_YESNO, NULL, 0, &ConfigServerHide.disable_hidden	},
-	{ "flatten_links",	CF_YESNO, NULL, 0, &ConfigServerHide.flatten_links	},
-	{ "hidden",		CF_YESNO, NULL, 0, &ConfigServerHide.hidden		},
-	{ "links_delay",	CF_TIME,  conf_set_serverhide_links_delay, 0, NULL	},
-	{ "\0", 		0, 	  NULL, 0, NULL }
+static struct ConfEntry conf_serverinfo_table[] = {
+
+	{  "name",                              CF_QSTRING,             conf_set_serverinfo_name,               0,          NULL                                                },
+	{  "sid",                               CF_QSTRING,             conf_set_serverinfo_sid,                0,          NULL                                                },
+	{  "description",                       CF_QSTRING,             NULL,                                   0,          &ServerInfo.description                             },
+	{  "network_name",                      CF_QSTRING,             conf_set_serverinfo_network_name,       0,          NULL                                                },
+	{  "vhost",                             CF_QSTRING,             conf_set_serverinfo_vhost,              0,          NULL                                                },
+	{  "vhost6",                            CF_QSTRING,             conf_set_serverinfo_vhost6,             0,          NULL                                                },
+	{  "default_max_clients",               CF_INT,                 NULL,                                   0,          &ServerInfo.default_max_clients                     },
+	{  "ssl_private_key",                   CF_QSTRING,             NULL,                                   0,          &ServerInfo.ssl_private_key                         },
+	{  "ssl_ca_cert",                       CF_QSTRING,             NULL,                                   0,          &ServerInfo.ssl_ca_cert                             },
+	{  "ssl_cert",                          CF_QSTRING,             NULL,                                   0,          &ServerInfo.ssl_cert                                },
+	{  "ssl_dh_params",                     CF_QSTRING,             NULL,                                   0,          &ServerInfo.ssl_dh_params                           },
+	{  "ssl_cipher_list",                   CF_QSTRING,             NULL,                                   0,          &ServerInfo.ssl_cipher_list                         },
+	{  "ssld_count",                        CF_INT,                 NULL,                                   0,          &ServerInfo.ssld_count                              },
+
+	// This is stored in ConfigFileEntry but parsed here instead
+	{  "nicklen",                           CF_INT,                 conf_set_serverinfo_nicklen,            0,          NULL                                                },
+
+	{  "\0",                                0,                      NULL,                                   0,          NULL                                                }
 };
+
 /* *INDENT-ON* */
 
 void
 newconf_init()
 {
-	add_top_conf("modules", NULL, NULL, NULL);
-	add_conf_item("modules", "path", CF_QSTRING, conf_set_modules_path);
-	add_conf_item("modules", "module", CF_QSTRING, conf_set_modules_module);
-
-	add_top_conf("serverinfo", NULL, NULL, conf_serverinfo_table);
 	add_top_conf("admin", NULL, NULL, conf_admin_table);
+	add_top_conf("auth", conf_begin_auth, conf_end_auth, conf_auth_table);
+	add_top_conf("channel", NULL, NULL, conf_channel_table);
+	add_top_conf("class", conf_begin_class, conf_end_class, conf_class_table);
+	add_top_conf("connect", conf_begin_connect, conf_end_connect, conf_connect_table);
+	add_top_conf("general", NULL, NULL, conf_general_table);
 	add_top_conf("log", NULL, NULL, conf_log_table);
 	add_top_conf("operator", conf_begin_oper, conf_end_oper, conf_operator_table);
-	add_top_conf("class", conf_begin_class, conf_end_class, conf_class_table);
 	add_top_conf("privset", NULL, NULL, conf_privset_table);
-
-	add_top_conf("listen", conf_begin_listen, conf_end_listen, NULL);
-	add_conf_item("listen", "defer_accept", CF_YESNO, conf_set_listen_defer_accept);
-	add_conf_item("listen", "port", CF_INT | CF_FLIST, conf_set_listen_port);
-	add_conf_item("listen", "sslport", CF_INT | CF_FLIST, conf_set_listen_sslport);
-	add_conf_item("listen", "sctp_port", CF_INT | CF_FLIST, conf_set_listen_sctp_port);
-	add_conf_item("listen", "sctp_sslport", CF_INT | CF_FLIST, conf_set_listen_sctp_sslport);
-	add_conf_item("listen", "ip", CF_QSTRING, conf_set_listen_address);
-	add_conf_item("listen", "host", CF_QSTRING, conf_set_listen_address);
-
-	add_top_conf("auth", conf_begin_auth, conf_end_auth, conf_auth_table);
-
-	add_top_conf("connect", conf_begin_connect, conf_end_connect, conf_connect_table);
-
-	add_top_conf("exempt", NULL, NULL, NULL);
-	add_conf_item("exempt", "ip", CF_QSTRING, conf_set_exempt_ip);
-
-	add_top_conf("secure", NULL, NULL, NULL);
-	add_conf_item("secure", "ip", CF_QSTRING, conf_set_secure_ip);
-
-	add_top_conf("cluster", conf_start_cluster, conf_cleanup_cluster, NULL);
-	add_conf_item("cluster", "name", CF_QSTRING, conf_set_cluster_name);
-	add_conf_item("cluster", "flags", CF_STRING | CF_FLIST, conf_set_cluster_flags);
-
-	add_top_conf("general", NULL, NULL, conf_general_table);
-	add_top_conf("channel", NULL, NULL, conf_channel_table);
 	add_top_conf("serverhide", NULL, NULL, conf_serverhide_table);
-
-	add_top_conf("service", NULL, NULL, NULL);
-	add_conf_item("service", "name", CF_QSTRING, conf_set_service_name);
+	add_top_conf("serverinfo", NULL, NULL, conf_serverinfo_table);
 
 	add_top_conf("alias", conf_begin_alias, conf_end_alias, NULL);
 	add_conf_item("alias", "name", CF_QSTRING, conf_set_alias_name);
 	add_conf_item("alias", "target", CF_QSTRING, conf_set_alias_target);
 
-	add_top_conf("dnsbl", NULL, NULL, NULL);
-	add_conf_item("dnsbl", "host", CF_QSTRING, conf_set_dnsbl_entry_host);
-	add_conf_item("dnsbl", "type", CF_STRING | CF_FLIST, conf_set_dnsbl_entry_type);
-	add_conf_item("dnsbl", "matches", CF_QSTRING | CF_FLIST, conf_set_dnsbl_entry_matches);
-	add_conf_item("dnsbl", "reject_reason", CF_QSTRING, conf_set_dnsbl_entry_reason);
-
 	add_top_conf("blacklist", conf_warn_blacklist_deprecation, NULL, NULL);
 	add_conf_item("blacklist", "host", CF_QSTRING, conf_set_dnsbl_entry_host);
-	add_conf_item("blacklist", "type", CF_STRING | CF_FLIST, conf_set_dnsbl_entry_type);
 	add_conf_item("blacklist", "matches", CF_QSTRING | CF_FLIST, conf_set_dnsbl_entry_matches);
 	add_conf_item("blacklist", "reject_reason", CF_QSTRING, conf_set_dnsbl_entry_reason);
+	add_conf_item("blacklist", "type", CF_STRING | CF_FLIST, conf_set_dnsbl_entry_type);
+
+	add_top_conf("cluster", conf_start_cluster, conf_cleanup_cluster, NULL);
+	add_conf_item("cluster", "flags", CF_STRING | CF_FLIST, conf_set_cluster_flags);
+	add_conf_item("cluster", "name", CF_QSTRING, conf_set_cluster_name);
+
+	add_top_conf("dnsbl", NULL, NULL, NULL);
+	add_conf_item("dnsbl", "host", CF_QSTRING, conf_set_dnsbl_entry_host);
+	add_conf_item("dnsbl", "matches", CF_QSTRING | CF_FLIST, conf_set_dnsbl_entry_matches);
+	add_conf_item("dnsbl", "reject_reason", CF_QSTRING, conf_set_dnsbl_entry_reason);
+	add_conf_item("dnsbl", "type", CF_STRING | CF_FLIST, conf_set_dnsbl_entry_type);
+
+	add_top_conf("exempt", NULL, NULL, NULL);
+	add_conf_item("exempt", "ip", CF_QSTRING, conf_set_exempt_ip);
+
+	add_top_conf("listen", conf_begin_listen, conf_end_listen, NULL);
+	add_conf_item("listen", "defer_accept", CF_YESNO, conf_set_listen_defer_accept);
+	add_conf_item("listen", "host", CF_QSTRING, conf_set_listen_address);
+	add_conf_item("listen", "ip", CF_QSTRING, conf_set_listen_address);
+	add_conf_item("listen", "port", CF_INT | CF_FLIST, conf_set_listen_port);
+	add_conf_item("listen", "sctp_port", CF_INT | CF_FLIST, conf_set_listen_sctp_port);
+	add_conf_item("listen", "sctp_sslport", CF_INT | CF_FLIST, conf_set_listen_sctp_sslport);
+	add_conf_item("listen", "sslport", CF_INT | CF_FLIST, conf_set_listen_sslport);
+
+	add_top_conf("modules", NULL, NULL, NULL);
+	add_conf_item("modules", "module", CF_QSTRING, conf_set_modules_module);
+	add_conf_item("modules", "path", CF_QSTRING, conf_set_modules_path);
 
 	add_top_conf("opm", conf_begin_opm, conf_end_opm, NULL);
 	add_conf_item("opm", "timeout", CF_INT, conf_set_opm_timeout);
-	add_conf_item("opm", "listen_ipv4", CF_QSTRING, conf_set_opm_listen_address_ipv4);
-	add_conf_item("opm", "listen_ipv6", CF_QSTRING, conf_set_opm_listen_address_ipv6);
-	add_conf_item("opm", "port_v4", CF_INT, conf_set_opm_listen_port_ipv4);
-	add_conf_item("opm", "port_v6", CF_INT, conf_set_opm_listen_port_ipv6);
-	add_conf_item("opm", "listen_port", CF_INT, conf_set_opm_listen_port);
-	add_conf_item("opm", "socks4_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_socks4);
-	add_conf_item("opm", "socks5_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_socks5);
 	add_conf_item("opm", "httpconnect_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_httpconnect);
 	add_conf_item("opm", "httpsconnect_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_httpsconnect);
+	add_conf_item("opm", "listen_ipv4", CF_QSTRING, conf_set_opm_listen_address_ipv4);
+	add_conf_item("opm", "listen_ipv6", CF_QSTRING, conf_set_opm_listen_address_ipv6);
+	add_conf_item("opm", "listen_port", CF_INT, conf_set_opm_listen_port);
+	add_conf_item("opm", "port_v4", CF_INT, conf_set_opm_listen_port_ipv4);
+	add_conf_item("opm", "port_v6", CF_INT, conf_set_opm_listen_port_ipv6);
+	add_conf_item("opm", "socks4_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_socks4);
+	add_conf_item("opm", "socks5_ports", CF_INT | CF_FLIST, conf_set_opm_scan_ports_socks5);
+
+	add_top_conf("secure", NULL, NULL, NULL);
+	add_conf_item("secure", "ip", CF_QSTRING, conf_set_secure_ip);
+
+	add_top_conf("service", NULL, NULL, NULL);
+	add_conf_item("service", "name", CF_QSTRING, conf_set_service_name);
 }
