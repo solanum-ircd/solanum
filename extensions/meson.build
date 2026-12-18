@@ -49,6 +49,7 @@ extension_modules = [
   'm_shedding',
   'm_webirc',
   'network_icon',
+  'multiline',
   'no_kill_services',
   'no_oper_invis',
   'override',
