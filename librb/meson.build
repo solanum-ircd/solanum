@@ -77,7 +77,7 @@ foreach define, found : librb_checks
 endforeach
 
 if host_machine.endian() == 'big'
-  conf_data.set('WORDS_BIGENDIAN', 1)
+  librb_conf_data.set('WORDS_BIGENDIAN', 1)
 endif
 
 # TLS backend configuration (passed from parent)
