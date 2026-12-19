@@ -65,7 +65,7 @@ librb_checks = {
   'HAVE_STRLCAT': cc.has_function('strlcat'),
   'HAVE_STRLCPY': cc.has_function('strlcpy'),
   'HAVE_TIMER_CREATE': cc.has_function('timer_create', dependencies: rt_dep, prefix: '#include <time.h>'),
-  'USE_TIMERFD_CREATE': cc.check_header('sys/timerfd.h') and cc.has_function('timerfd_create', prefix: '#include <sys/timerfd.h>'),
+  'USE_TIMERFD_CREATE': cc.has_function('timerfd_create', prefix: '#include <sys/timerfd.h>'),
 
   'HAVE_DEVPOLL': fs.exists('/dev/poll'),
   'RB_SOCKADDR_HAS_SA_LEN': cc.has_member('struct sockaddr', 'sa_len', prefix: '#include <sys/types.h>\n#include <sys/socket.h>'),
