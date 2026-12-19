@@ -93,6 +93,10 @@ if have_gnutls
   librb_conf_data.set('HAVE_GNUTLS', 1)
 endif
 
+if have_sctp
+  librb_conf_data.set('HAVE_LIBSCTP', 1)
+endif
+
 librb_dash_config_h = configure_file(
   output: 'librb-config.h',
   configuration: librb_conf_data,
