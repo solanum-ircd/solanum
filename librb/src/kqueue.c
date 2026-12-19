@@ -29,7 +29,7 @@
 #include <commio-int.h>
 #include <event-int.h>
 
-#if defined(HAVE_SYS_EVENT_H) && (HAVE_KEVENT)
+#if (HAVE_KEVENT)
 
 #include <sys/event.h>
 
