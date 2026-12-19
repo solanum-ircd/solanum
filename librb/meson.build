@@ -47,10 +47,7 @@ librb_checks = {
   'HAVE_CRYPT_H': cc.check_header('crypt.h'),
   'HAVE_PORT_H': cc.check_header('port.h'),
   'HAVE_SYS_DEVPOLL_H': cc.check_header('sys/devpoll.h'),
-  'HAVE_SYS_EPOLL_H': cc.check_header('sys/epoll.h'),
-  'HAVE_SYS_EVENT_H': cc.check_header('sys/event.h'),
   'HAVE_SYS_POLL_H': cc.check_header('sys/poll.h'),
-  'HAVE_SYS_SELECT_H': cc.check_header('sys/select.h'),
   'HAVE_SYS_SIGNALFD_H': cc.check_header('sys/signalfd.h'),
 
   'HAVE_ARC4RANDOM': cc.has_function('arc4random'),
@@ -58,7 +55,6 @@ librb_checks = {
   'HAVE_EPOLL_CTL': cc.has_function('epoll_ctl', prefix: '#include <sys/epoll.h>'),
   'HAVE_GETEXECNAME': cc.has_function('getexecname'),
   'HAVE_KEVENT': cc.has_function('kevent', prefix: '#include <sys/event.h>'),
-  'HAVE_NANOSLEEP': cc.has_function('nanosleep', dependencies: rt_dep),
   'HAVE_PORT_CREATE': cc.has_function('port_create', prefix: '#include <port.h>'),
   'HAVE_SIGNALFD': cc.has_function('signalfd'),
   'HAVE_STRCASESTR': cc.has_function('strcasestr'),
