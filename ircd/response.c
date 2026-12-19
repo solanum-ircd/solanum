@@ -26,6 +26,7 @@
 #include "response.h"
 #include "send.h"
 #include "s_assert.h"
+#include "s_conf.h"
 #include "s_serv.h"
 
 /* number of seconds we'll wait for remote servers to finish sending their responses
@@ -104,7 +105,8 @@ begin_remote_response_batch(int server_count, const char *mask)
 {
 	if (outgoing_response_info == NULL
 		|| !MyConnect(outgoing_response_info->source_p)
-		|| (outgoing_response_info->flags & RESPONSE_FLAG_PROPAGATED))
+		|| (outgoing_response_info->flags & RESPONSE_FLAG_PROPAGATED)
+		|| ConfigFileEntry.disable_remote_labeled_response)
 	{
 		return;
 	}
