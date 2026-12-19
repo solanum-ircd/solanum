@@ -31,6 +31,7 @@
 #define _RB_MEMORY_H
 
 #include <stdlib.h>
+#include <string.h>
 
 
 void rb_outofmemory(void) __attribute__((noreturn));

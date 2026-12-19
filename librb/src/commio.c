@@ -28,6 +28,7 @@
 #include <commio-int.h>
 #include <commio-ssl.h>
 #include <event-int.h>
+#include <sys/stat.h>
 #include <sys/uio.h>
 #define HAVE_SSL 1
 

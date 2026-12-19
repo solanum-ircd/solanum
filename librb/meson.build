@@ -52,7 +52,6 @@ librb_checks = {
   'HAVE_SYS_POLL_H': cc.check_header('sys/poll.h'),
   'HAVE_SYS_SELECT_H': cc.check_header('sys/select.h'),
   'HAVE_SYS_SIGNALFD_H': cc.check_header('sys/signalfd.h'),
-  'HAVE_SYS_TIMERFD_H': cc.check_header('sys/timerfd.h'),
 
   'HAVE_ARC4RANDOM': cc.has_function('arc4random'),
   'HAVE_DLINFO': cc.has_function('dlinfo', dependencies: dl_dep),
@@ -66,7 +65,7 @@ librb_checks = {
   'HAVE_STRLCAT': cc.has_function('strlcat'),
   'HAVE_STRLCPY': cc.has_function('strlcpy'),
   'HAVE_TIMER_CREATE': cc.has_function('timer_create', dependencies: rt_dep, prefix: '#include <time.h>'),
-  'HAVE_TIMERFD_CREATE': cc.has_function('timerfd_create', prefix: '#include <sys/timerfd.h>'),
+  'USE_TIMERFD_CREATE': cc.has_function('timerfd_create', prefix: '#include <sys/timerfd.h>'),
 
   'HAVE_DEVPOLL': fs.exists('/dev/poll'),
   'RB_SOCKADDR_HAS_SA_LEN': cc.has_member('struct sockaddr', 'sa_len', prefix: '#include <sys/types.h>\n#include <sys/socket.h>'),
@@ -95,7 +94,6 @@ if have_gnutls
 endif
 
 librb_dash_config_h = configure_file(
-  input: 'librb-config.h.in',
   output: 'librb-config.h',
   configuration: librb_conf_data,
   install: false

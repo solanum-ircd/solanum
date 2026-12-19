@@ -30,6 +30,16 @@
 #ifndef INCLUDED_commio_h
 #define INCLUDED_commio_h
 
+#include <sys/socket.h>
+
+#ifdef HAVE_CRYPT_H
+#include <crypt.h>
+#endif
+
+/* Use system sockaddr_storage */
+#define rb_sockaddr_storage sockaddr_storage
+
+typedef socklen_t rb_socklen_t;
 
 struct sockaddr;
 struct _fde;
