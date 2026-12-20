@@ -468,11 +468,12 @@ static void
 quarantine_privmsg_channel(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
-	if (!MyClient(data->source_p) || !IsQuarantined(data->source_p))
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
 		return;
 
-	/* if some other hook function already rejected this attempt, keep that rejection */
-	if (data->approved != 0)
+	if (!MyClient(data->source_p) || !IsQuarantined(data->source_p))
 		return;
 
 	if (allowed_channels != NULL)
@@ -497,11 +498,12 @@ static void
 quarantine_privmsg_user(void *data_)
 {
 	hook_data_privmsg_user *data = data_;
-	if (!MyClient(data->source_p))
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
 		return;
 
-	/* if some other hook function already rejected this attempt, keep that rejection */
-	if (data->approved != 0)
+	if (!MyClient(data->source_p))
 		return;
 
 	if (!IsQuarantined(data->source_p))

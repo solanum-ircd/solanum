@@ -1209,8 +1209,13 @@ causes the user to part without a reason parameter for `MESSAGE_TYPE_PART`.
 It is up to the hook function to provide any relevant error output to the user
 when messages are rejected.
 
+Hook functions may kill the source user. Hook functions MUST check whether
+`IsDead(source_p)` is true and do nothing that depends upon the source user
+being present in this case.
+
 Hook functions may set `text` to a different pointer value. If this is done,
 the new text will be used for message content instead of the original text.
+
 Hook functions may additionally manipulate the tags present in `msgbuf`; any
 modifications to tags will be reflected in the message sent to the channel but
 other modifications will not be effective.
@@ -1239,8 +1244,13 @@ Setting `approved` to any nonzero value silently drops the message. It is up
 to the hook function to provide any relevant error output to the user when
 messages are rejected.
 
+Hook functions may kill the source user. Hook functions MUST check whether
+`IsDead(source_p)` is true and do nothing that depends upon the source user
+being present in this case.
+
 Hook functions may set `text` to a different pointer value. If this is done,
 the new text will be used for message content instead of the original text.
+
 Hook functions may additionally manipulate the tags present in `msgbuf`; any
 modifications to tags will be reflected in the message sent to the user but
 other modifications will not be effective.

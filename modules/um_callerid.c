@@ -239,7 +239,8 @@ h_hdl_privmsg_user(void *vdata)
 	struct Client *source_p = data->source_p;
 	struct Client *target_p = data->target_p;
 
-	if (data->approved)
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
 		return;
 
 	if (!add_callerid_accept_for_source(msgtype, source_p, target_p))

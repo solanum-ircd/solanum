@@ -67,6 +67,10 @@ add_message_id_user(void *data_)
 	static char buf[BUFSIZE];
 	hook_data_privmsg_user *data = data_;
 
+	// another hook killed the source user
+	if (IsDead(data->source_p))
+		return;
+
 	if (msgbuf_get_tag(data->msgbuf, "msgid"))
 		return;
 
@@ -83,6 +87,10 @@ add_message_id_channel(void *data_)
 {
 	static char buf[BUFSIZE];
 	hook_data_privmsg_channel *data = data_;
+
+	// another hook killed the source user
+	if (IsDead(data->source_p))
+		return;
 
 	/* don't give msgid to PARTs */
 	if (data->msgtype == MESSAGE_TYPE_PART)

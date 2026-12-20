@@ -216,7 +216,12 @@ static void
 remove_quote_part(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
-	if (data->approved || EmptyString(data->text) || data->msgtype != MESSAGE_TYPE_PART)
+
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
+		return;
+
+	if (EmptyString(data->text) || data->msgtype != MESSAGE_TYPE_PART)
 		return;
 
 	rb_strlcpy(part_buf, "\"", sizeof(part_buf) - 1);

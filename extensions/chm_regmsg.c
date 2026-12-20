@@ -75,13 +75,13 @@ hook_privmsg_channel(void *data_)
 {
 	hook_data_privmsg_channel *data = data_;
 
+	// another hook killed the source user or already denied the message
+	if (IsDead(data->source_p) || data->approved)
+		return;
+
 	/* Only apply this hook if the channel isn't +z - if it is +z, then the can_send
 	 * hook should be used to enable +z to do its job, as an error numeric won't be sent in that case */
 	if (data->chptr->mode.mode & MODE_OPMODERATE)
-		return;
-
-	/* message is already blocked, defer */
-	if (data->approved)
 		return;
 
 	if (chm_regmsg_test(data->source_p, data->chptr))
