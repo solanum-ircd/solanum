@@ -34,6 +34,7 @@
 #include "batch.h"
 #include "response.h"
 
+#define MAX_NESTING_DEPTH 10
 #define HasBatchFlag(x, y) (((x)->flags & (y)) == (y))
 
 static const char batch_desc[] =
@@ -119,7 +120,7 @@ abort_nested_batches(struct Client *client_p, struct Client *source_p, struct Ba
 		struct Batch *other = ptr->data;
 		abort_nested_batches(client_p, source_p, other, warn);
 		restore_global_context(client_p, other);
-		info = resume_response_batch(batch->response_info);
+		info = resume_response_batch(other->response_info);
 		if (IsClient(source_p) && warn)
 			sendto_one(source_p, ":%s FAIL BATCH INCOMPLETE %s :Nested batch not finished before enclosing batch",
 				me.name, other->tag);
@@ -157,12 +158,12 @@ batch_timeout(void *arg)
 		RB_DLINK_FOREACH_SAFE(ptr, next_ptr, timeout_list.head)
 		{
 			struct Batch* batch = ptr->data;
+			abort_nested_batches(client, client, batch, false);
 			restore_global_context(client, batch);
 			struct ResponseInfo *info = resume_response_batch(batch->response_info);
 			sendto_one(client, ":%s FAIL BATCH TIMEOUT %s :Batch timed out",
 				me.name, batch->tag);
 			client->localClient->pending_batch_lines -= batch->len + 1;
-			abort_nested_batches(client, client, batch, false);
 			batch_free(batch, info);
 			reset_global_context();
 			rb_dlinkDestroy(ptr, &timeout_list);
@@ -320,32 +321,36 @@ m_queue(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p,
 	}
 }
 
+static struct Batch *
+find_pending_batch(struct Client *client_p, const char *tag)
+{
+	rb_dlink_node *ptr;
+
+	if (tag == NULL)
+		return NULL;
+
+	RB_DLINK_FOREACH(ptr, client_p->localClient->pending_batches.head)
+	{
+		struct Batch *batch = ptr->data;
+		if (!strcmp(batch->tag, tag))
+		{
+			return batch;
+		}
+	}
+
+	return NULL;
+}
+
 static void
 m_batch(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p, int parc, const char *parv[])
 {
 	struct Batch *batch = NULL, *parent = NULL;
-	rb_dlink_node *ptr;
-	bool found = false;
 	bool adding = *parv[1] == '+';
 	const char *reftag = parv[1] + 1;
 	const char *batch_tag = msgbuf_get_tag(msgbuf, "batch");
 
 	if (batch_tag != NULL)
-	{
-		bool found_parent = false;
-		RB_DLINK_FOREACH(ptr, client_p->localClient->pending_batches.head)
-		{
-			parent = ptr->data;
-			if (!strcmp(parent->tag, batch_tag))
-			{
-				found_parent = true;
-				break;
-			}
-		}
-
-		if (!found_parent)
-			return;
-	}
+		parent = find_pending_batch(client_p, batch_tag);
 
 	if (EmptyString(parv[1]) || parc < (adding ? 3 : 2))
 	{
@@ -369,19 +374,11 @@ m_batch(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p,
 		return;
 	}
 
-	RB_DLINK_FOREACH(ptr, client_p->localClient->pending_batches.head)
-	{
-		batch = ptr->data;
-		if (!strcmp(batch->tag, reftag))
-		{
-			found = true;
-			break;
-		}
-	}
+	batch = find_pending_batch(client_p, reftag);
 
 	if (adding)
 	{
-		if (found)
+		if (batch != NULL)
 		{
 			if (IsClient(source_p))
 				sendto_one(source_p, ":%s FAIL BATCH INVALID_REFTAG %s :Reference tag already exists",
@@ -428,6 +425,18 @@ m_batch(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p,
 				}
 				return;
 			}
+
+			int depth = 1;
+			for (struct Batch *pb = parent; pb != NULL; pb = pb->parent)
+				depth++;
+
+			if (depth > MAX_NESTING_DEPTH)
+			{
+				if (IsClient(source_p))
+					sendto_one(source_p, ":%s FAIL BATCH NESTING_LIMIT_EXCEEDED %s %d :This batch cannot be nested due to exceeding the maximum number of nesting levels",
+						me.name, reftag, MAX_NESTING_DEPTH);
+				return;
+			}
 		}
 		else if (handler == NULL || handler->handlers[source_p->handler] == NULL)
 		{
@@ -448,16 +457,17 @@ m_batch(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p,
 	else
 	{
 		/* previously rejected batch id? */
-		if (!found)
+		if (batch == NULL)
 			return;
 
-		rb_dlinkDestroy(ptr, &client_p->localClient->pending_batches);
+		rb_dlinkFindDestroy(batch, &client_p->localClient->pending_batches);
 
 		if (batch->parent != NULL)
 		{
 			/* Finished a nested batch but the outer batch isn't complete yet, don't process just yet
 			 * Instead, add this batch to the parent so it gets completed alongside the parent
 			 */
+			abort_nested_batches(client_p, source_p, batch, true);
 			rb_dlinkAddTailAlloc(batch, &batch->parent->children);
 			/* we deducted this earlier but the batch is still pending, so re-add the consumed lines */
 			client_p->localClient->pending_batch_lines += batch->len + 1;
