@@ -27,6 +27,7 @@
 #include "msgbuf.h"
 #include "newconf.h"
 #include "numeric.h"
+#include "packet.h"
 #include "response.h"
 #include "send.h"
 #include "s_assert.h"
@@ -248,11 +249,11 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 			return;
 		}
 
-		if (!flood_attack_channel(msgtype, source_p, chptr, chptr->chname))
-		{
-			opmod = true;
-			type = ONLY_CHANOPS;
-		}
+		if (flood_attack_channel(msgtype, source_p, chptr, chptr->chname))
+			return;
+
+		opmod = true;
+		type = ONLY_CHANOPS;
 	}
 	else
 	{
@@ -408,6 +409,12 @@ send_private_batch(struct Client *client_p, struct Client *source_p,
 	const char *command = ((struct BatchMessage *)batch->messages.head->data)->msg.cmd;
 	enum message_type msgtype = !rb_strcasecmp(command, "PRIVMSG") ? MESSAGE_TYPE_PRIVMSG : MESSAGE_TYPE_NOTICE;
 	command = (msgtype == MESSAGE_TYPE_PRIVMSG) ? "PRIVMSG" : "NOTICE";
+
+	if (MyClient(source_p) && !IsOperGeneral(source_p) && !find_allowing_channel(source_p, target_p)
+		&& flood_attack_client(msgtype, source_p, target_p))
+	{
+		return;
+	}
 
 	for (size_t i = 0; i < n_tags; i++)
 	{
@@ -625,6 +632,9 @@ process_multiline(struct Client *client_p, struct Client *source_p, struct Batch
 	char *combined, *pos;
 	const char *command;
 	rb_dlink_node *ptr, *nptr;
+
+	if (MyClient(source_p) && !IsFloodDone(source_p))
+		flood_endgrace(source_p);
 
 	/* do they have the caps? */
 	if (MyClient(source_p) && !IsClientCapable(source_p, CLICAP_MULTILINE | CLICAP_BATCH))

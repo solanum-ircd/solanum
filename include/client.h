@@ -626,6 +626,8 @@ extern void close_connection(struct Client *);
 extern void init_uid(void);
 extern char *generate_uid(void);
 
+extern bool flood_attack_client(enum message_type msgtype, struct Client *source_p, struct Client *target_p);
+
 void allocate_away(struct Client *);
 void free_away(struct Client *);
 
