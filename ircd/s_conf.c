@@ -823,6 +823,7 @@ set_default_conf(void)
 	ConfigFileEntry.away_interval = 30;
 	ConfigFileEntry.tls_ciphers_oper_only = false;
 	ConfigFileEntry.oper_secure_only = false;
+	ConfigFileEntry.disable_remote_labeled_response = false;
 	ConfigFileEntry.hidden_caps = NULL;
 	ConfigFileEntry.client_flood_max_lines = CLIENT_FLOOD_DEFAULT;
 	ConfigFileEntry.client_flood_burst_rate = 5;

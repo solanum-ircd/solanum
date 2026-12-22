@@ -26,6 +26,7 @@
 #include "response.h"
 #include "send.h"
 #include "s_assert.h"
+#include "s_conf.h"
 #include "s_serv.h"
 
 /* number of seconds we'll wait for remote servers to finish sending their responses
@@ -104,7 +105,8 @@ begin_remote_response_batch(int server_count, const char *mask)
 {
 	if (outgoing_response_info == NULL
 		|| !MyConnect(outgoing_response_info->source_p)
-		|| (outgoing_response_info->flags & RESPONSE_FLAG_PROPAGATED))
+		|| (outgoing_response_info->flags & RESPONSE_FLAG_PROPAGATED)
+		|| ConfigFileEntry.disable_remote_labeled_response)
 	{
 		return;
 	}
@@ -181,7 +183,7 @@ free_response_batch(struct ResponseInfo *response, struct ResponseInfo *resume)
 			rb_dlinkDestroy(response->remote_node, &response->source_p->localClient->pending_remote_responses);
 	}
 
-	if (!EmptyString(response->batch))
+	if (!EmptyString(response->batch) && rb_dictionary_retrieve(pending_responses, response->batch) == response)
 		rb_dictionary_delete(pending_responses, response->batch);
 
 	if (!(response->flags & RESPONSE_FLAG_STATIC))

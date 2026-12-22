@@ -864,13 +864,14 @@ sendto_channel_opmod_tags(struct Client *one, struct Client *source_p, struct Ch
 
 /* sendto_channel_local_internal()
  *
- * inputs	- source, flags to send to, privs to send to, channel to send to, va_args
+ * inputs	- source, filter criteria, channel to send to, va_args, tags
  * outputs	- message to local channel members
  * side effects -
  */
 static void
 sendto_channel_local_internal(struct Client *one, int type, struct Client *source_p, struct Channel *chptr,
-	uint64_t caps, uint64_t negcaps, const char *priv, const char *pattern, va_list *args, size_t n_tags, const struct MsgTag tags[])
+	uint64_t caps, uint64_t negcaps, const char *priv, unsigned int umodes, unsigned int negumodes,
+	const char *pattern, va_list *args, size_t n_tags, const struct MsgTag tags[])
 {
 	char buf[DATALEN + 1];
 	struct membership *msptr;
@@ -894,6 +895,8 @@ sendto_channel_local_internal(struct Client *one, int type, struct Client *sourc
 			&& (!type || (msptr->flags & type) != 0)
 			&& IsClientCapable(source_p, caps)
 			&& NotClientCapable(source_p, negcaps)
+			&& (source_p->umodes & umodes) == umodes
+			&& (source_p->umodes & negumodes) == 0
 			&& (priv == NULL || HasPrivilege(source_p, priv));
 	}
 
@@ -919,6 +922,9 @@ sendto_channel_local_internal(struct Client *one, int type, struct Client *sourc
 		if (!IsClientCapable(target_p, caps) || !NotClientCapable(target_p, negcaps))
 			continue;
 
+		if ((target_p->umodes & umodes) != umodes || (target_p->umodes & negumodes) != 0)
+			continue;
+
 		if (priv != NULL && !HasPrivilege(target_p, priv))
 			continue;
 
@@ -940,7 +946,7 @@ sendto_channel_local_priv(struct Client *source_p, int type, const char *priv, s
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, priv, pattern, &args, 0, NULL);
+	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, priv, 0, 0, pattern, &args, 0, NULL);
 	va_end(args);
 }
 
@@ -956,7 +962,25 @@ sendto_channel_local(struct Client *source_p, int type, struct Channel *chptr, c
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, NULL, pattern, &args, 0, NULL);
+	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, NULL, 0, 0, pattern, &args, 0, NULL);
+	va_end(args);
+}
+
+/* sendto_channel_local_ex()
+ *
+ * inputs	- source, member filter criteria, channel to send to, tags, va_args
+ * outputs	- message to local channel members
+ * side effects -
+ */
+void
+sendto_channel_local_ex(struct Client *one, struct Client *source_p, int type, const char *priv,
+	uint64_t caps, uint64_t negcaps, unsigned int umodes, unsigned int negumodes, struct Channel *chptr,
+	size_t n_tags, const struct MsgTag tags[], const char *pattern, ...)
+{
+	va_list args;
+
+	va_start(args, pattern);
+	sendto_channel_local_internal(one, type, source_p, chptr, caps, negcaps, priv, umodes, negumodes, pattern, &args, n_tags, tags);
 	va_end(args);
 }
 
@@ -973,7 +997,7 @@ sendto_channel_local_tags(struct Client *source_p, int type, const char *priv, s
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, priv, pattern, &args, n_tags, tags);
+	sendto_channel_local_internal(NULL, type, source_p, chptr, NOCAPS, NOCAPS, priv, 0, 0, pattern, &args, n_tags, tags);
 	va_end(args);
 }
 
@@ -989,7 +1013,7 @@ sendto_channel_local_with_capability(struct Client *source_p, int type, uint64_t
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(NULL, type, source_p, chptr, caps, negcaps, NULL, pattern, &args, 0, NULL);
+	sendto_channel_local_internal(NULL, type, source_p, chptr, caps, negcaps, NULL, 0, 0, pattern, &args, 0, NULL);
 	va_end(args);
 }
 
@@ -1006,7 +1030,7 @@ sendto_channel_local_with_capability_tags(struct Client *source_p, int type, uin
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(NULL, type, source_p, chptr, caps, negcaps, NULL, pattern, &args, n_tags, tags);
+	sendto_channel_local_internal(NULL, type, source_p, chptr, caps, negcaps, NULL, 0, 0, pattern, &args, n_tags, tags);
 	va_end(args);
 }
 
@@ -1023,7 +1047,7 @@ sendto_channel_local_with_capability_butone(struct Client *one, int type,
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(one, type, one, chptr, caps, negcaps, NULL, pattern, &args, 0, NULL);
+	sendto_channel_local_internal(one, type, one, chptr, caps, negcaps, NULL, 0, 0, pattern, &args, 0, NULL);
 	va_end(args);
 }
 
@@ -1041,7 +1065,7 @@ sendto_channel_local_with_capability_butone_tags(struct Client *one, int type,
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(one, type, one, chptr, caps, negcaps, NULL, pattern, &args, n_tags, tags);
+	sendto_channel_local_internal(one, type, one, chptr, caps, negcaps, NULL, 0, 0, pattern, &args, n_tags, tags);
 	va_end(args);
 }
 
@@ -1059,7 +1083,7 @@ sendto_channel_local_butone(struct Client *one, int type, struct Channel *chptr,
 	va_list args;
 
 	va_start(args, pattern);
-	sendto_channel_local_internal(one, type, one, chptr, NOCAPS, NOCAPS, NULL, pattern, &args, 0, NULL);
+	sendto_channel_local_internal(one, type, one, chptr, NOCAPS, NOCAPS, NULL, 0, 0, pattern, &args, 0, NULL);
 	va_end(args);
 }
 

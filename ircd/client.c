@@ -2205,3 +2205,63 @@ error_exit_client(struct Client *client_p, int error)
 
 	exit_client(client_p, client_p, &me, errmsg);
 }
+
+/*
+ * flood_attack_client
+ * inputs       - flag 0 if PRIVMSG 1 if NOTICE. RFC
+ *                says NOTICE must not auto reply
+ *              - pointer to source Client
+ *		- pointer to target Client
+ * output	- true if target is under flood attack
+ * side effects	- check for flood attack on target target_p
+ */
+bool
+flood_attack_client(enum message_type msgtype, struct Client *source_p, struct Client *target_p)
+{
+	int delta;
+
+	/* Services could get many messages legitimately and
+	 * can be messaged without rate limiting via aliases
+	 * and msg user@server.
+	 * -- jilles
+	 */
+	if(GlobalSetOptions.floodcount && IsClient(source_p) && source_p != target_p && !IsService(target_p) && !HasPrivilege(target_p, "oper:free_target"))
+	{
+		if((target_p->first_received_message_time + 1) < rb_current_time())
+		{
+			delta = rb_current_time() - target_p->first_received_message_time;
+			target_p->received_number_of_privmsgs -= delta;
+			target_p->first_received_message_time = rb_current_time();
+			if(target_p->received_number_of_privmsgs <= 0)
+			{
+				target_p->received_number_of_privmsgs = 0;
+				target_p->flood_noticed = 0;
+			}
+		}
+
+		if((target_p->received_number_of_privmsgs >=
+		    GlobalSetOptions.floodcount) || target_p->flood_noticed)
+		{
+			if(target_p->flood_noticed == 0)
+			{
+				sendto_realops_snomask(SNO_BOTS, L_NETWIDE,
+						     "Possible Flooder %s[%s@%s] on %s target: %s",
+						     source_p->name, source_p->username,
+						     source_p->orighost,
+						     source_p->servptr->name, target_p->name);
+				target_p->flood_noticed = 1;
+				/* add a bit of penalty */
+				target_p->received_number_of_privmsgs += 2;
+			}
+			if(MyClient(source_p) && (msgtype == MESSAGE_TYPE_PRIVMSG))
+				sendto_one(source_p,
+					   ":%s NOTICE %s :*** Message to %s throttled due to flooding",
+					   me.name, source_p->name, target_p->name);
+			return true;
+		}
+		else
+			target_p->received_number_of_privmsgs++;
+	}
+
+	return false;
+}

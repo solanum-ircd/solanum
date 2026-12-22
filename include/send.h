@@ -75,6 +75,9 @@ extern void sendto_channel_local_priv(struct Client *, int type, const char *pri
 extern void sendto_channel_local_tags(struct Client *source_p, int type, const char *priv, struct Channel *chptr,
 	size_t n_tags, const struct MsgTag tags[], const char *, ...) AFP (7, 8);
 extern void sendto_channel_local_butone(struct Client *, int type, struct Channel *, const char *, ...) AFP(4, 5);
+extern void sendto_channel_local_ex(struct Client *one, struct Client *source_p, int type, const char *priv,
+	uint64_t caps, uint64_t negcaps, unsigned int umodes, unsigned int negumodes, struct Channel *chptr,
+	size_t n_tags, const struct MsgTag tags[], const char *, ...) AFP(12, 13);
 
 extern void sendto_channel_local_with_capability(struct Client *, int type, uint64_t caps, uint64_t negcaps,
 	struct Channel *, const char *, ...) AFP(6, 7);
