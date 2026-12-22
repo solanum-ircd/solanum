@@ -202,6 +202,7 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 	rb_dlink_node *ptr;
 	char origin[USERHOST_REPLYLEN];
 	int msgid = -1;
+	bool local = *chptr->chname == '&';
 
 	/* figure out command and normalize to uppercase */
 	const char *command = ((struct BatchMessage *)batch->messages.head->data)->msg.cmd;
@@ -277,20 +278,23 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 		chptr, n_tags, tags, ":%s BATCH +%s draft/multiline %s%s",
 		origin, batch->id, status, chptr->chname);
 
-	if (opmod)
+	if (!local)
 	{
-		sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | CAP_EOPMOD | servcaps, NOCAPS,
-			n_tags, tags, "BATCH +%s draft/multiline =%s",
-			batch->id, chptr->chname);
+		if (opmod)
+		{
+			sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | CAP_EOPMOD | servcaps, NOCAPS,
+				n_tags, tags, "BATCH +%s draft/multiline =%s",
+				batch->id, chptr->chname);
 
-		sendto_match_servs_tags(source_p->servptr, "*", CAP_MULTILINE | CAP_STAG | servcaps, CAP_EOPMOD,
-			n_tags, tags, "BATCH +%s draft/multiline @%s",
-			batch->id, chptr->chname);
+			sendto_match_servs_tags(source_p->servptr, "*", CAP_MULTILINE | CAP_STAG | servcaps, CAP_EOPMOD,
+				n_tags, tags, "BATCH +%s draft/multiline @%s",
+				batch->id, chptr->chname);
+		}
+		else
+			sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
+				n_tags, tags, "BATCH +%s draft/multiline %s%s",
+				batch->id, status, chptr->chname);
 	}
-	else
-		sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
-			n_tags, tags, "BATCH +%s draft/multiline %s%s",
-			batch->id, status, chptr->chname);
 
 	RB_DLINK_FOREACH(ptr, batch->messages.head)
 	{
@@ -301,20 +305,23 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 			chptr, concat ? 2 : 1, inner_tags, ":%s %s %s%s :%s",
 			origin, command, status, chptr->chname, data->msg.para[2]);
 
-		if (opmod)
+		if (!local)
 		{
-			sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | CAP_EOPMOD | servcaps, NOCAPS,
-				concat ? 2 : 1, inner_tags, "%s =%s :%s",
-				command, chptr->chname, data->msg.para[2]);
+			if (opmod)
+			{
+				sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | CAP_EOPMOD | servcaps, NOCAPS,
+					concat ? 2 : 1, inner_tags, "%s =%s :%s",
+					command, chptr->chname, data->msg.para[2]);
 
-			sendto_match_servs_tags(source_p->servptr, "*", CAP_MULTILINE | CAP_STAG | servcaps, CAP_EOPMOD,
-				concat ? 2 : 1, inner_tags, "NOTICE @%s :<%s:%s> %s",
-				chptr->chname, source_p->name, chptr->chname, data->msg.para[2]);
+				sendto_match_servs_tags(source_p->servptr, "*", CAP_MULTILINE | CAP_STAG | servcaps, CAP_EOPMOD,
+					concat ? 2 : 1, inner_tags, "NOTICE @%s :<%s:%s> %s",
+					chptr->chname, source_p->name, chptr->chname, data->msg.para[2]);
+			}
+			else
+				sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
+					concat ? 2 : 1, inner_tags, "%s %s%s :%s",
+					command, status, chptr->chname, data->msg.para[2]);
 		}
-		else
-			sendto_match_servs_tags(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
-				concat ? 2 : 1, inner_tags, "%s %s%s :%s",
-				command, status, chptr->chname, data->msg.para[2]);
 
 		/* lot of different fallback scenarios for clients who don't support both batch and multiline */
 		if (EmptyString(data->msg.para[2]))
@@ -328,20 +335,23 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 			chptr, n_tags, tags, ":%s %s %s%s :%s",
 			origin, command, status, chptr->chname, data->msg.para[2]);
 
-		if (opmod)
+		if (!local)
 		{
-			sendto_match_servs_tags(source_p, "*", CAP_EOPMOD | servcaps, CAP_MULTILINE,
-				n_tags, tags, "%s =%s :%s",
-				command, chptr->chname, data->msg.para[2]);
+			if (opmod)
+			{
+				sendto_match_servs_tags(source_p, "*", CAP_EOPMOD | servcaps, CAP_MULTILINE,
+					n_tags, tags, "%s =%s :%s",
+					command, chptr->chname, data->msg.para[2]);
 
-			sendto_match_servs_tags(source_p->servptr, "*", servcaps, CAP_MULTILINE | CAP_EOPMOD,
-				n_tags, tags, "NOTICE @%s :<%s:%s> %s",
-				chptr->chname, source_p->name, chptr->chname, data->msg.para[2]);
+				sendto_match_servs_tags(source_p->servptr, "*", servcaps, CAP_MULTILINE | CAP_EOPMOD,
+					n_tags, tags, "NOTICE @%s :<%s:%s> %s",
+					chptr->chname, source_p->name, chptr->chname, data->msg.para[2]);
+			}
+			else
+				sendto_match_servs_tags(source_p, "*", servcaps, CAP_MULTILINE,
+					n_tags, tags, "%s %s%s :%s",
+					command, status, chptr->chname, data->msg.para[2]);
 		}
-		else
-			sendto_match_servs_tags(source_p, "*", servcaps, CAP_MULTILINE,
-				n_tags, tags, "%s %s%s :%s",
-				command, status, chptr->chname, data->msg.para[2]);
 
 		/* msgid should only be attached to the first message of the fallback */
 		if (msgid > -1)
@@ -351,8 +361,9 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 	sendto_channel_local_with_capability_butone(source_p, type, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
 		chptr, ":%s BATCH -%s", origin, batch->id);
 
-	sendto_match_servs(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
-		"BATCH -%s", batch->id);
+	if (!local)
+		sendto_match_servs(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
+			"BATCH -%s", batch->id);
 
 	/* send an echo-message */
 	if (MyClient(source_p) && IsClientCapable(source_p, CLICAP_ECHO_MESSAGE))
