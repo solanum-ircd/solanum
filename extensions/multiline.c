@@ -401,6 +401,7 @@ send_private_batch(struct Client *client_p, struct Client *source_p,
 	rb_dlink_node *ptr;
 	char origin[USERHOST_REPLYLEN];
 	char echo_prefix[USERHOST_REPLYLEN];
+	char hyphen[32] = "-"; /* needs to be big enough to hold a UID (9), batch id (15), 2 commas, and a hyphen */
 	int msgid = -1;
 	int batch_tag = -1;
 	int response_tag = -1;
@@ -495,7 +496,6 @@ send_private_batch(struct Client *client_p, struct Client *source_p,
 		 * get ENCAP ACK for the final message of the fallback by obscuring the remote server mask */
 		int cur = 0, final = 0;
 		char *orig_mask = NULL;
-		char hyphen[32] = "-"; /* needs to be big enough to hold a UID (9), batch id (15), 2 commas, and a hyphen */
 		RB_DLINK_FOREACH(ptr, batch->messages.head)
 		{
 			struct BatchMessage *data = ptr->data;
@@ -761,7 +761,7 @@ process_multiline(struct Client *client_p, struct Client *source_p, struct Batch
 	}
 	else
 	{
-		target_p = MyClient(source_p) ? find_named_client(target) : find_client(target);
+		target_p = MyClient(source_p) ? find_named_person(target) : find_person(target);
 		if (target_p == NULL)
 		{
 			sendto_one_numeric(source_p, ERR_NOSUCHNICK,
@@ -770,9 +770,24 @@ process_multiline(struct Client *client_p, struct Client *source_p, struct Batch
 		}
 	}
 
-	/* received from remote server, send it along without repeating validation/hooks */
+	/* received from remote server, send it along without repeating most validation/hooks */
 	if (IsServer(client_p))
 	{
+		/* but do verify parameter count in inner messages to avoid crashes for bogus lines
+		 * drop these messages entirely because servers shouldn't be sending us junk */
+		bool empty = true;
+		RB_DLINK_FOREACH(ptr, batch->messages.head)
+		{
+			struct BatchMessage *data = ptr->data;
+			if (data->msg.n_para < 3)
+				return;
+			if (!EmptyString(data->msg.para[2]))
+				empty = false;
+		}
+
+		if (empty)
+			return;
+
 		if (target_p != NULL)
 			send_private_batch(client_p, source_p, target_p, batch, batch->start->msg.n_tags, batch->start->msg.tags);
 		else if (chptr != NULL)
@@ -928,6 +943,13 @@ process_multiline(struct Client *client_p, struct Client *source_p, struct Batch
 		if (len == 0 && concat)
 		{
 			sendto_one(source_p, ":%s FAIL BATCH MULTILINE_INVALID :cannot send blank line with draft/multiline-concat",
+				me.name);
+			return;
+		}
+
+		if (*text == '\x01')
+		{
+			sendto_one(source_p, ":%s FAIL BATCH MULTILINE_INVALID :multiline batch cannot contain CTCP",
 				me.name);
 			return;
 		}
