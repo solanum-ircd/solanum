@@ -274,8 +274,8 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 	else if (type & CHFL_CHANOP)
 		status = "@";
 
-	sendto_channel_local_with_capability_butone_tags(source_p, type, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
-		chptr, n_tags, tags, ":%s BATCH +%s draft/multiline %s%s",
+	sendto_channel_local_ex(source_p, source_p, type, NULL, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
+		0, UMODE_DEAF, chptr, n_tags, tags, ":%s BATCH +%s draft/multiline %s%s",
 		origin, batch->id, status, chptr->chname);
 
 	if (!local)
@@ -301,8 +301,8 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 		struct BatchMessage *data = ptr->data;
 		bool concat = msgbuf_get_tag(&data->msg, "draft/multiline-concat") != NULL;
 
-		sendto_channel_local_with_capability_butone_tags(source_p, type, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
-			chptr, concat ? 2 : 1, inner_tags, ":%s %s %s%s :%s",
+		sendto_channel_local_ex(source_p, source_p, type, NULL, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
+			0, UMODE_DEAF, chptr, concat ? 2 : 1, inner_tags, ":%s %s %s%s :%s",
 			origin, command, status, chptr->chname, data->msg.para[2]);
 
 		if (!local)
@@ -327,12 +327,12 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 		if (EmptyString(data->msg.para[2]))
 			continue;
 
-		sendto_channel_local_with_capability_butone_tags(source_p, type, CLICAP_BATCH, CLICAP_MULTILINE,
-			chptr, n_tags, tags, ":%s %s %s%s :%s",
+		sendto_channel_local_ex(source_p, source_p, type, NULL, CLICAP_BATCH, CLICAP_MULTILINE,
+			0, UMODE_DEAF, chptr, n_tags, tags, ":%s %s %s%s :%s",
 			origin, command, status, chptr->chname, data->msg.para[2]);
 
-		sendto_channel_local_with_capability_butone_tags(source_p, type, NOCAPS, CLICAP_BATCH,
-			chptr, n_tags, tags, ":%s %s %s%s :%s",
+		sendto_channel_local_ex(source_p, source_p, type, NULL, NOCAPS, CLICAP_BATCH,
+			0, UMODE_DEAF, chptr, n_tags, tags, ":%s %s %s%s :%s",
 			origin, command, status, chptr->chname, data->msg.para[2]);
 
 		if (!local)
@@ -358,8 +358,8 @@ send_channel_batch(struct Client *client_p, struct Client *source_p,
 			tags[msgid].capmask = NOCAPS;
 	}
 
-	sendto_channel_local_with_capability_butone(source_p, type, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
-		chptr, ":%s BATCH -%s", origin, batch->id);
+	sendto_channel_local_ex(source_p, source_p, type, NULL, CLICAP_BATCH | CLICAP_MULTILINE, NOCAPS,
+		0, UMODE_DEAF, chptr, 0, NULL, ":%s BATCH -%s", origin, batch->id);
 
 	if (!local)
 		sendto_match_servs(source_p, "*", CAP_MULTILINE | CAP_STAG | servcaps, NOCAPS,
