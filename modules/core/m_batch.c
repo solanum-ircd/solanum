@@ -176,22 +176,12 @@ batch_timeout(void *arg)
 		RB_DLINK_FOREACH(cptr, serv_list.head)
 		{
 			client = cptr->data;
+
 			RB_DLINK_FOREACH_SAFE(ptr, next_ptr, client->localClient->pending_batches.head)
 			{
 				struct Batch *batch = ptr->data;
-				/* nested batches get freed automatically when freeing their parent,
-				 * so we only need to get rid of the pending_batches node for nested batches here */
-				if (batch->parent != NULL)
-					rb_dlinkMoveNode(ptr, &client->localClient->pending_batches, &timeout_list);
-				else
-					rb_dlinkDestroy(ptr, &client->localClient->pending_batches);
-			}
-
-			RB_DLINK_FOREACH_SAFE(ptr, next_ptr, timeout_list.head)
-			{
-				struct Batch *batch = ptr->data;
 				batch_free(batch, outgoing_response_info);
-				rb_dlinkDestroy(ptr, &timeout_list);
+				rb_dlinkDestroy(ptr, &client->localClient->pending_batches);
 			}
 
 			client->localClient->pending_batch_lines = 0;
