@@ -192,7 +192,7 @@ cap_labeled_response_cleanup(void *unused)
 	/* don't try to send anything if they disconnected */
 	if (!IsAnyDead(outgoing_response_info->source_p))
 	{
-		if (MyClient(outgoing_response_info->source_p))
+		if (MyConnect(outgoing_response_info->source_p))
 		{
 			/* send an ACK if the handlers didn't send anything */
 			if (!ResponseSent(outgoing_response_info))

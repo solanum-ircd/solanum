@@ -228,7 +228,11 @@ finish_batch(struct Client *client_p, struct Client *source_p, struct Batch *bat
 	abort_nested_batches(client_p, source_p, batch, true);
 	client_p->localClient->pending_batch_lines -= batch->len + 1;
 	restore_global_context(client_p, batch);
-	info = resume_response_batch(batch->response_info);
+
+	if (batch->response_info == NULL && IsServer(client_p))
+		info = outgoing_response_info;
+	else
+		info = resume_response_batch(batch->response_info);
 
 	if (handler == NULL || handler->handlers[source_p->handler] == NULL)
 	{
@@ -453,6 +457,11 @@ m_batch(struct MsgBuf *msgbuf, struct Client *client_p, struct Client *source_p,
 
 		/* postpone any labeled-response to when the batch completes */
 		batch->response_info = suspend_response_batch();
+		/* if labeled-response context came from solanum.chat/response, that tag is expected to be
+		 * on every line sent s2s associated with that response. As such, don't store it here
+		 * to prevent a handful of use-after-free issues. */
+		if (batch->response_info != NULL && IsServer(client_p))
+			batch->response_info = NULL;
 	}
 	else
 	{
