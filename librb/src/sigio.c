@@ -43,6 +43,7 @@
 
 #include <signal.h>
 #include <sys/poll.h>
+#include <unistd.h>
 
 #ifdef USE_TIMER_CREATE
 #define SIGIO_SCHED_EVENT 1

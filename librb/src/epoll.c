@@ -35,6 +35,7 @@
 #define USING_EPOLL
 #include <fcntl.h>
 #include <sys/epoll.h>
+#include <unistd.h>
 
 #if defined(HAVE_SIGNALFD) && defined(HAVE_SYS_SIGNALFD_H) && defined(USE_TIMER_CREATE)
 #include <signal.h>

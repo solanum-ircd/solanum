@@ -31,6 +31,7 @@
 #define INCLUDED_commio_h
 
 #include <sys/socket.h>
+#include <netinet/in.h>
 
 #ifdef HAVE_CRYPT_H
 #include <crypt.h>
