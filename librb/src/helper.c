@@ -24,6 +24,7 @@
 #include <librb_config.h>
 #include <rb_lib.h>
 #include <commio-int.h>
+#include <unistd.h>
 
 struct _rb_helper
 {

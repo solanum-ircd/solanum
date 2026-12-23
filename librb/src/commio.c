@@ -30,6 +30,7 @@
 #include <event-int.h>
 #include <sys/stat.h>
 #include <sys/uio.h>
+#include <unistd.h>
 #define HAVE_SSL 1
 
 #ifndef MSG_NOSIGNAL
